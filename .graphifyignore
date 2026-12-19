@@ -1,0 +1,11 @@
+phase-0/
+.runtime/
+.gradle/
+**/build/
+**/res/
+gradle/
+.git/
+local.properties
+.env*
+*.keystore
+*.jks

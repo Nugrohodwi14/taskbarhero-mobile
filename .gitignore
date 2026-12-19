@@ -1,0 +1,17 @@
+/.runtime/
+/.gradle/
+**/build/
+.idea/
+local.properties
+*.jks
+*.keystore
+.env*
+*.apk
+*.aab
+graphify-out/
+phase-0/*
+!phase-0/kabut-v4/
+phase-0/kabut-v4/layar/
+phase-0/kabut-v4/aset/
+!phase-0/rel-neon-kurir.md
+!phase-0/rel-neon-musuh.md

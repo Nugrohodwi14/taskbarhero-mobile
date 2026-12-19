@@ -1,0 +1,139 @@
+package id.relneon.game
+
+import android.app.Application
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.*
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.room.Room
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+class GameModel(app: Application) : AndroidViewModel(app) {
+    private val database = Room.databaseBuilder(app, GameDatabase::class.java, "rel-neon.db").build()
+    private val store = GameStore(database.saves())
+    var progress by mutableStateOf<Progress?>(null)
+        private set
+    var busy by mutableStateOf(false)
+        private set
+    var message by mutableStateOf("")
+        private set
+
+    init { persist() }
+
+    fun persist(hero: Courier? = null) {
+        if (busy) return
+        busy = true
+        message = ""
+        viewModelScope.launch {
+            try {
+                progress = if (hero == null) store.load() else store.select(hero)
+                if (hero != null) message = "Pilihan tersimpan di perangkat."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                message = "Data lokal tidak dapat diakses. Coba lagi."
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    override fun onCleared() { database.close() }
+}
+
+class MainActivity : ComponentActivity() {
+    private val model by viewModels<GameModel>()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFFAC4000))) {
+                Surface(Modifier.fillMaxSize(), color = Color(0xFFFAFAF8)) {
+                    CourierScreen(model)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Sprite(hero: Courier, width: Dp) {
+    val atlas = ImageBitmap.imageResource(R.drawable.couriers)
+    Canvas(Modifier.size(width)) {
+        val w = atlas.width / 4
+        val h = atlas.height / 4
+        val side = size.width.roundToInt()
+        drawImage(atlas, srcOffset = IntOffset(hero.ordinal % 4 * w, hero.ordinal / 4 * h),
+            srcSize = IntSize(w, h), dstSize = IntSize(side, side))
+    }
+}
+
+@Composable
+private fun CourierScreen(model: GameModel) {
+    val saved = model.progress
+    if (saved == null) {
+        Column(Modifier.safeDrawingPadding(), verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            if (model.busy) CircularProgressIndicator() else {
+                Text(model.message)
+                Button(onClick = { model.persist() }) { Text("Coba lagi") }
+            }
+        }
+        return
+    }
+    var hero by remember(saved.courier) { mutableStateOf(saved.courier) }
+    Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Text("REL NEON    /    JAKARTA", Modifier.padding(horizontal = 20.dp),
+            style = MaterialTheme.typography.labelLarge, color = Color(0xFF904016))
+        Text("Pilih kurir", Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.headlineLarge)
+        Box(Modifier.fillMaxWidth().aspectRatio(1.5f)) {
+            Image(painterResource(R.drawable.manggarai), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.align(Alignment.BottomStart).padding(start = 48.dp, bottom = 24.dp)) {
+                Sprite(hero, 96.dp)
+            }
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+            Courier.values().forEach { item ->
+                Column(Modifier.width(70.dp).clickable(enabled = !model.busy) { hero = item },
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Sprite(item, 58.dp)
+                    Text(item.label)
+                    Spacer(Modifier.padding(top = 6.dp).height(3.dp).width(46.dp)
+                        .background(if (item == hero) Color(0xFFEF681E) else Color.Transparent))
+                }
+            }
+        }
+        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(hero.label, style = MaterialTheme.typography.headlineMedium)
+            Text("Skill otomatis · " + hero.move)
+            HorizontalDivider()
+            Text("Kurir aktif · " + saved.courier.label)
+            Text("Depo Manggarai    /    Tahap " + saved.stage + "    /    " + saved.coins + " koin")
+            Button(onClick = { model.persist(hero) }, enabled = !model.busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF762E), contentColor = Color.Black)) {
+                Text("Pilih " + hero.label)
+            }
+            if (model.message.isNotEmpty()) Text(model.message)
+        }
+    }
+}
