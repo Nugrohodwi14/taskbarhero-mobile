@@ -22,7 +22,8 @@ val Progress.limit get() = when (courier) {
 val Progress.defense get() = 3 + level + if (courier == Courier.BARA) 6 else 0
 val Progress.attack get() = 16 + level * 3 + if (courier == Courier.BIDIK) 4 else 0
 
-data class Hit(val dealt: Int, val received: Int, val critical: Boolean, val special: Boolean)
+data class Hit(val dealt: Int, val received: Int, val critical: Boolean, val special: Boolean,
+               val healed: Int = 0, val defeated: Progress? = null)
 data class Result(val state: Progress, val hit: Hit? = null)
 
 object Battle {
@@ -77,8 +78,9 @@ object Battle {
         val blocked = skill && p.courier == Courier.BARA
         val received = if (!incoming || blocked || left == 0) 0 else
             (12 + p.stage * 7 / 10 + p.sprite % 5 + (if (p.boss) 7 else 0) - p.defense).coerceAtLeast(2)
+        val healed = hp - p.hp
         hp = (hp - received).coerceAtLeast(0)
-        val hit = Hit(p.enemyHp - left, received, crit, skill)
+        val hit = Hit(p.enemyHp - left, received, crit, skill, healed, if (left == 0) p else null)
         val updated = p.copy(turn = t, hp = hp, enemyHp = left, playing = hp > 0,
             charge = charge % p.limit, slow = slow)
         if (left > 0) return Result(updated, hit)

@@ -6,7 +6,9 @@
 
 Prototipe idle RPG Android tentang lima kurir di jalur kereta Jakarta.
 
-**Phase 3 · 0.3.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
+**Phase 4 · 0.4.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
+
+Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Setiap kroco memakai dua pose dengan kilatan saat terkena serangan dan efek menghilang saat kalah. Ketiga bos masing-masing memakai empat pose. Arena menampilkan latar paralaks dan angka damage serta pemulihan. Kapsul memakai urutan yang sama dengan lebih sedikit partikel dan tanpa angka mengambang.
 
 1. Gulir ke bawah saat game dijeda. Pilih kurir dan konfirmasi dengan tombol Pilih.
 2. Ketuk **Aktifkan kapsul** dan izinkan Rel Neon tampil di atas aplikasi lain. Kembali, lalu ketuk **Aktifkan kapsul** lagi. Izin notifikasi memudahkan akses ke tombol berhenti.

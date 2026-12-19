@@ -74,6 +74,9 @@ def test():
     tap_control("Mulai pengiriman")
     time.sleep(5)
     capture("battle")
+    for frame in range(6):
+        time.sleep(.09)
+        capture(f"motion-{frame}")
     initial = progress()
     assert initial[0] > 0 and initial[3] == 1
     tap_control("Aktifkan kapsul")
