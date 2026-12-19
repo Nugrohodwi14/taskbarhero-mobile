@@ -19,3 +19,20 @@ jobs:
           name: rel-neon-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Run capsule checks on Android 14
+        timeout-minutes: 12
+        run: |
+          sudo chmod 666 /dev/kvm
+          sdkmanager "system-images;android-34;google_apis;x86_64" "emulator" >/dev/null
+          echo no | avdmanager create avd -n capsule -k "system-images;android-34;google_apis;x86_64" -d pixel_5
+          "$ANDROID_HOME/emulator/emulator" -avd capsule -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim > /tmp/emulator.log 2>&1 &
+          adb wait-for-device
+          until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done
+          adb shell input keyevent 82
+          adb install app/build/outputs/apk/debug/app-debug.apk
+          python3 tools/test_capsule.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: capsule-checks
+          path: "*.png"

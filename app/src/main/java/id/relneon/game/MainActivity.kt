@@ -60,6 +60,16 @@ class GameModel(app: Application) : AndroidViewModel(app) {
 }
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        CapsuleService.inGame(true)
+    }
+
+    override fun onStop() {
+        CapsuleService.inGame(false)
+        super.onStop()
+    }
+
     private val model by viewModels<GameModel>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +117,7 @@ private fun CourierScreen(model: GameModel) {
         Text("REL NEON    /    JAKARTA", Modifier.padding(horizontal = 20.dp),
             style = MaterialTheme.typography.labelLarge, color = Color(0xFF904016))
         Text("Pilih kurir", Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.headlineLarge)
+        CapsuleControls(saved)
         Box(Modifier.fillMaxWidth().aspectRatio(1.5f)) {
             Image(painterResource(R.drawable.manggarai), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.align(Alignment.BottomStart).padding(start = 48.dp, bottom = 24.dp)) {

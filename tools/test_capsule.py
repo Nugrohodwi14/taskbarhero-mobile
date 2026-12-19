@@ -1,0 +1,78 @@
+"""Exercise the overlay on the disposable CI emulator."""
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+pkg = "id.relneon.game"
+
+def shell(*args):
+    return subprocess.check_output(["adb", "shell", *map(str, args)], text=True)
+
+def tap(x, y):
+    shell("input", "tap", x, y)
+    time.sleep(1)
+
+def bounds():
+    dump = shell("dumpsys", "window", "windows")
+    for section in re.split(r"Window #\d+ Window", dump):
+        if "Rel Neon Capsule" in section[:200] and "mHasSurface=true" in section:
+            m = re.search(r"\b(?:mFrame|frame)=\[(\d+),(\d+)\]\[(\d+),(\d+)\]", section)
+            if m:
+                return tuple(map(int, m.groups()))
+            print(section[:3500])
+    return None
+
+def capture(name):
+    with open(name + ".png", "wb") as f:
+        subprocess.run(["adb","exec-out","screencap","-p"], stdout=f, check=True)
+
+def test():
+    shell("appops","set",pkg,"SYSTEM_ALERT_WINDOW","allow")
+    shell("pm","grant",pkg,"android.permission.POST_NOTIFICATIONS")
+    shell("am","start","-W","-n",pkg+"/.MainActivity")
+    time.sleep(4)
+    shell("uiautomator","dump","/sdcard/window.xml")
+    tree = ET.fromstring(shell("cat","/sdcard/window.xml"))
+    button = next(n for n in tree.iter() if n.get("text") == "Aktifkan kapsul")
+    x,y,r,b = map(int,re.findall(r"\d+",button.get("bounds")))
+    tap((x+r)//2,(y+b)//2)
+    shell("am","start","-W","-a","android.settings.SETTINGS")
+    time.sleep(2)
+    capture("mini")
+    mini = bounds()
+    print("Mini",mini)
+    x,y,r,b = mini
+    cx,cy = (x+r)//2,(y+b)//2
+    shell("input","swipe",cx,cy,cx,cy+250,500)
+    time.sleep(1)
+    x,y,r,b = bounds()
+    assert y > mini[1]
+    tap((x+r)//2,(y+b)//2)
+    capture("panel")
+    x,y,r,b = bounds()
+    assert b-y > mini[3]-mini[1]
+    tap((x+r)//2,y+(b-y)//4)
+    x,y,r,b = bounds()
+    assert b-y == mini[3]-mini[1]
+    tap((x+r)//2,(y+b)//2)
+    x,y,r,b = bounds()
+    tap(x+(r-x)//4,b-(b-y)//6)
+    assert bounds() is None
+    assert pkg in shell("dumpsys","activity","activities").split("mResumedActivity")[-1] or pkg in shell("dumpsys","window","windows")
+    shell("input","keyevent","HOME")
+    time.sleep(2)
+    x,y,r,b = bounds()
+    assert y > mini[1]
+    tap((x+r)//2,(y+b)//2)
+    x,y,r,b = bounds()
+    tap(x+3*(r-x)//4,b-(b-y)//6)
+    assert bounds() is None
+    assert "ServiceRecord" not in shell("dumpsys","activity","services",pkg)
+    print("Capsule checks passed")
+
+try:
+    test()
+finally:
+    capture("final")
+    print(shell("logcat","-d","-s","AndroidRuntime:E")[-2000:])
