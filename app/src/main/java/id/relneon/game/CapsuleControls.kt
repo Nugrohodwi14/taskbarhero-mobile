@@ -24,16 +24,13 @@ fun CapsuleControls(saved: Progress) {
     var settings by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf("") }
     val service = Intent(context, CapsuleService::class.java)
-    LaunchedEffect(saved, running) {
-        if (running) CapsuleService.update(saved)
-    }
     fun start() {
         if (!Settings.canDrawOverlays(context)) {
             hint = "Izin belum aktif. Game tetap bisa digunakan tanpa kapsul."
             return
         }
         hint = ""
-        CapsuleService.update(saved)
+
         try {
             context.startForegroundService(service)
         } catch (_: RuntimeException) {

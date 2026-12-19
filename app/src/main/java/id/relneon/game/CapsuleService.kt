@@ -26,14 +26,13 @@ class CapsuleService : Service() {
         }
         fun update(saved: Progress) {
             progress = saved
-            refresh()
+            active?.redraw()
         }
         fun refresh() { active?.render() }
     }
 
     private val wm by lazy { getSystemService(WindowManager::class.java) }
     private val prefs by lazy { getSharedPreferences("capsule", 0) }
-    private val atlas by lazy { BitmapFactory.decodeResource(resources, R.drawable.couriers) }
     private var panel: LinearLayout? = null
     private var expanded = false
     private val open by lazy {
@@ -63,6 +62,7 @@ class CapsuleService : Service() {
             .build()
         try {
             startForeground(7, notification)
+            GameSession.init(this)
             active = this
             running = true
             render()
@@ -77,12 +77,40 @@ class CapsuleService : Service() {
         stopSelf()
     }
 
+    private fun redraw() {
+        val root = panel ?: return
+        (root.getChildAt(0) as? Arena)?.bind(progress)
+        (root.getChildAt(1) as? TextView)?.text = progress.courier.label + " · " +
+            when {
+                progress.finished -> "Selesai"
+                progress.hp == 0 -> "Tumbang"
+                progress.playing -> "Tahap " + progress.stage
+                else -> "Jeda"
+            } + " · " + progress.coins + " koin"
+    }
+
+    private val screen = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                GameSession.capsule(false)
+                clearPanel()
+            } else render()
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) })
+    }
+
     private fun clearPanel() {
         panel?.let { if (it.isAttachedToWindow) wm.removeViewImmediate(it) }
         panel = null
     }
 
     override fun onDestroy() {
+        GameSession.capsule(false)
+        unregisterReceiver(screen)
         active = null
         running = false
         clearPanel()
@@ -98,6 +126,7 @@ class CapsuleService : Service() {
     private fun render() {
         clearPanel()
         if (!Settings.canDrawOverlays(this)) return fail()
+        GameSession.capsule(!visible && getSystemService(android.os.PowerManager::class.java).isInteractive)
         if (visible) {
             expanded = false
             return
@@ -124,36 +153,7 @@ class CapsuleService : Service() {
             }
             clipToOutline = true
         }
-        val preview = object : View(this) {
-            val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-            val source = Rect()
-            val target = RectF()
-            override fun onDraw(canvas: Canvas) {
-                val width = this.width
-                val height = this.height
-                val phase = (android.os.SystemClock.uptimeMillis() % 1600) / 1600f
-                val side = height * .91f
-                fun sprite(index: Int, left: Float, top: Float) {
-                    val w = atlas.width / 4
-                    val h = atlas.height / 4
-                    val x = index % 4 * w
-                    val y = index / 4 * h
-                    source.set(x, y, x+w, y+h)
-                    target.set(left,top,left+side,top+side)
-                    canvas.drawBitmap(atlas, source, target, paint)
-                }
-                sprite(progress.courier.ordinal, width*.07f, height*.03f)
-                sprite(5, width*.93f-side, height*.04f + height*.06f*kotlin.math.sin(phase*6.283f))
-                paint.color = Color.rgb(255,140,58)
-                canvas.drawCircle(width*(.34f+.32f*phase), height*.52f, dp(3).toFloat(), paint)
-                if (isShown && display?.state == Display.STATE_ON) postInvalidateDelayed(83)
-            }
-
-            override fun onWindowVisibilityChanged(visibility: Int) {
-                super.onWindowVisibilityChanged(visibility)
-                if (visibility == VISIBLE) invalidate()
-            }
-        }
+        val preview = Arena(this, true).apply { bind(progress) }
         preview.contentDescription = if (expanded) "Ciutkan kapsul" else "Buka kapsul"
         preview.setOnClickListener { expanded = !expanded; render() }
         val slop = ViewConfiguration.get(this).scaledTouchSlop
@@ -213,6 +213,7 @@ class CapsuleService : Service() {
         try {
             wm.addView(root, params)
             panel = root
+            redraw()
         } catch (_: WindowManager.BadTokenException) { fail() }
           catch (_: SecurityException) { fail() }
     }
