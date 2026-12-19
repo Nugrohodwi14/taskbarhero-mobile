@@ -37,8 +37,10 @@ def test():
     button = next(n for n in tree.iter() if n.get("text") == "Aktifkan kapsul")
     x,y,r,b = map(int,re.findall(r"\d+",button.get("bounds")))
     tap((x+r)//2,(y+b)//2)
-    shell("am","start","-W","-a","android.settings.SETTINGS")
+    # Android Settings can suppress overlays. Exercise a normal foreground app.
+    shell("am","start","-W","-a","android.intent.action.DIAL")
     time.sleep(2)
+    print(shell("dumpsys","window").split("mCurrentFocus=")[-1][:130])
     capture("mini")
     mini = bounds()
     print("Mini",mini)
@@ -60,7 +62,7 @@ def test():
     tap(x+(r-x)//4,b-(b-y)//6)
     assert bounds() is None
     assert any("mCurrentFocus" in line and pkg in line
-               for line in shell("dumpsys","window","windows").splitlines())
+               for line in shell("dumpsys","window").splitlines())
     shell("input","keyevent","HOME")
     time.sleep(2)
     x,y,r,b = bounds()
