@@ -23,11 +23,19 @@ jobs:
         timeout-minutes: 12
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
           sudo chown "$USER" /dev/kvm
           sdkmanager "system-images;android-34;google_apis;x86_64" "emulator" >/dev/null
-          echo no | avdmanager create avd -n capsule -k "system-images;android-34;google_apis;x86_64" -d pixel_5
+          avdmanager create avd --force -n capsule -k "system-images;android-34;google_apis;x86_64" -d pixel_5 -p "$ANDROID_AVD_HOME/capsule.avd" <<< no
+          test -s "$ANDROID_AVD_HOME/capsule.ini" || find "$HOME" "$RUNNER_TEMP" -name capsule.ini -exec cp {} "$ANDROID_AVD_HOME/" \;
+          test -s "$ANDROID_AVD_HOME/capsule.ini"
           "$ANDROID_HOME/emulator/emulator" -avd capsule -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim > /tmp/emulator.log 2>&1 &
-          timeout 180 adb wait-for-device || { tail -50 /tmp/emulator.log; exit 1; }
+          emu=$!
+          sleep 6
+          kill -0 "$emu" || { tail -50 /tmp/emulator.log; exit 1; }
+          timeout 120 adb wait-for-device || { tail -50 /tmp/emulator.log; exit 1; }
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done
           adb shell input keyevent 82
           adb install app/build/outputs/apk/debug/app-debug.apk
