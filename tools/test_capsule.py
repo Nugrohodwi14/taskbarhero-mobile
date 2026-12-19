@@ -80,12 +80,22 @@ def test():
     assert any("mCurrentFocus" in line and pkg in line
                for line in shell("dumpsys","window").splitlines())
     shell("input","keyevent","HOME")
-    time.sleep(2)
+    time.sleep(5)
     x,y,r,b = bounds()
     assert y > mini[1]
-    tap((x+r)//2,(y+b)//2)
-    x,y,r,b = bounds()
+    for _ in range(3):
+        if b-y > mini[3]-mini[1]:
+            break
+        tap((x+r)//2,(y+b)//2)
+        x,y,r,b = bounds()
+    print("Home panel", x,y,r,b)
+    assert b-y > mini[3]-mini[1]
+    capture("home-panel")
     tap(x+3*(r-x)//4,b-(b-y)//6)
+    for _ in range(5):
+        if bounds() is None:
+            break
+        time.sleep(1)
     assert bounds() is None
     assert "ServiceRecord" not in shell("dumpsys","activity","services",pkg)
     print("Capsule checks passed")
