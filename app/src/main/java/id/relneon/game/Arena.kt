@@ -109,14 +109,5 @@ fun BattleScreen(p: Progress) {
             TextButton(onClick = { GameSession.summary = "" }) { Text("Tutup ringkasan") }
         }
         if (GameSession.message.isNotEmpty()) Text(GameSession.message)
-        if (!p.finished) Button(onClick = { GameSession.toggle() }, enabled = !GameSession.busy,
-            modifier = Modifier.fillMaxWidth()) {
-            Text(when {
-                p.playing -> "Jeda"
-                p.hp == 0 -> "Coba lagi"
-                p.stamp == 0L -> "Mulai pengiriman"
-                else -> "Lanjutkan"
-            })
-        }
     }
 }

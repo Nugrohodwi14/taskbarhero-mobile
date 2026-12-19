@@ -6,13 +6,21 @@
 
 Prototipe idle RPG Android tentang lima kurir di jalur kereta Jakarta.
 
-**Phase 2 · 0.2.0** menampilkan pratinjau kurir yang tersimpan di atas aplikasi lain. Animasi belum menghitung pertarungan, koin atau progres offline.
+**Phase 3 · 0.3.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
 
-1. Pilih kurir dan konfirmasi dengan tombol Pilih.
+1. Gulir ke bawah saat game dijeda. Pilih kurir dan konfirmasi dengan tombol Pilih.
 2. Ketuk **Aktifkan kapsul** dan izinkan Rel Neon tampil di atas aplikasi lain. Kembali, lalu ketuk **Aktifkan kapsul** lagi. Izin notifikasi memudahkan akses ke tombol berhenti.
 3. Tekan Home atau buka aplikasi lain. Geser kapsul untuk memindahkannya. Ketuk untuk membuka panel. Ketuk bagian animasi untuk menciutkan panel.
 4. **Buka game** menyembunyikan kapsul selama game berada di depan. Gunakan kontrol di game untuk mengganti ukuran atau mengatur ulang posisi.
 5. **Hentikan** pada panel, notifikasi, atau aplikasi mengakhiri layanan. Kapsul tidak dimulai otomatis setelah proses dihentikan.
+
+## Aturan MVP
+
+- Setiap wilayah berisi 100 tahap. Tiga gelombang per tahap biasa dan satu bos setiap kelipatan 10. Urutan wilayah Manggarai, Priok, Kuningan.
+- Setiap 100 XP menaikkan level. Setiap tiga kroco atau satu bos memberi pelat baja. Peralatan belum dapat dipasang.
+- Skill otomatis mengikuti penghitung tiap kurir. Pertempuran memakai satu target sekaligus. Ilustrasi, variasi serangan area dan pola bos akan dikembangkan lagi.
+- Kekalahan menghentikan duel. Coba lagi mengulang tahap dengan HP penuh dan mempertahankan hadiah. Setelah tahap 300 rute selesai.
+- Menutup kapsul hanya menghentikan layanan tampilan. Saat kembali, game menghitung ulang hingga 8 jam yang terlewat, kecuali saat dijeda atau kalah. Hadiah langsung masuk. Waktu mengikuti jam perangkat.
 
 Posisi awal berada di bawah bilah status. Beberapa aplikasi dapat menyembunyikan overlay. Layanan memakai tipe specialUse dan perlu ditinjau sebelum distribusi melalui Google Play.
 ![Konsep pemilihan kurir dan rute](phase-0/kabut-v4/03-berangkat.png)

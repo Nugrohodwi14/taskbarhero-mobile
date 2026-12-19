@@ -2,6 +2,9 @@
 import re
 import subprocess
 import time
+import sqlite3
+import tempfile
+from pathlib import Path
 import xml.etree.ElementTree as ET
 
 pkg = "id.relneon.game"
@@ -29,7 +32,25 @@ def tap_control(text):
     # Compose can expose the button without a text node on this fixed 720x1560 AVD.
     assert pkg in shell("dumpsys","window").split("mCurrentFocus=")[-1][:130]
     capture("before")
-    tap(360, 362)
+    tap(360, 362 if text == "Aktifkan kapsul" else 486)
+
+def progress():
+    # Read a snapshot of the debug emulator's local Room store, including its WAL.
+    with tempfile.TemporaryDirectory() as tmp:
+        db = Path(tmp) / "rel-neon.db"
+        for suffix in ("", "-wal"):
+            name = db.name + suffix
+            result = subprocess.run(["adb", "exec-out", "run-as", pkg, "cat", "databases/" + name],
+                                    stdout=subprocess.PIPE, check=True)
+            if not suffix or result.stdout[:4] in (b"7\x7f\x06\x82", b"7\x7f\x06\x83"):
+                (db.parent / name).write_bytes(result.stdout)
+        con = sqlite3.connect(db)
+        try:
+            row = con.execute("SELECT kills, coins, xp, playing FROM Progress WHERE id = 1").fetchone()
+            print("Battle checkpoint", row)
+            return row
+        finally:
+            con.close()
 
 def bounds():
     dump = shell("dumpsys", "window", "windows")
@@ -50,6 +71,11 @@ def test():
     shell("pm","grant",pkg,"android.permission.POST_NOTIFICATIONS")
     shell("am","start","-W","-n",pkg+"/.MainActivity")
     time.sleep(4)
+    tap_control("Mulai pengiriman")
+    time.sleep(5)
+    capture("battle")
+    initial = progress()
+    assert initial[0] > 0 and initial[3] == 1
     tap_control("Aktifkan kapsul")
     capture("active")
     assert "CapsuleService" in shell("dumpsys","activity","services",pkg)
@@ -68,6 +94,8 @@ def test():
     assert y > mini[1]
     tap((x+r)//2,(y+b)//2)
     capture("panel")
+    live = progress()
+    assert live[0] > initial[0] and live[1] > initial[1]
     x,y,r,b = bounds()
     assert b-y > mini[3]-mini[1]
     tap((x+r)//2,y+(b-y)//4)
@@ -98,6 +126,14 @@ def test():
         time.sleep(1)
     assert bounds() is None
     assert "ServiceRecord" not in shell("dumpsys","activity","services",pkg)
+    saved = progress()
+    shell("am","force-stop",pkg)
+    time.sleep(12)
+    shell("am","start","-W","-n",pkg+"/.MainActivity")
+    time.sleep(3)
+    capture("offline")
+    resumed = progress()
+    assert resumed[0] > saved[0] and resumed[2] > saved[2]
     print("Capsule checks passed")
 
 try:

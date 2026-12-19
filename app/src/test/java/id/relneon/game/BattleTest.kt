@@ -52,8 +52,9 @@ class BattleTest {
         for (hero in Courier.values()) {
             val p = start(Progress(courier = hero, stage = 10, turn = 3, hp = 50))
             val result = Battle.advance(p.copy(charge = p.limit - 1),1500)
-            assertTrue(result.hit!!.special)
-            if (hero == Courier.BARA) assertEquals(0,result.hit.received)
+            val hit = requireNotNull(result.hit)
+            assertTrue(hit.special)
+            if (hero == Courier.BARA) assertEquals(0,hit.received)
             if (hero == Courier.GEMA) assertEquals(4,result.state.slow)
             if (hero == Courier.PIJAR) assertTrue(result.state.hp > 50)
         }

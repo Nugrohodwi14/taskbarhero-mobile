@@ -13,9 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.*
 import kotlin.math.roundToInt
 
@@ -81,6 +79,18 @@ private fun CourierScreen(model: GameSession) {
             style = MaterialTheme.typography.labelLarge, color = Color(0xFF904016))
         Text(if (saved.playing) "Pengiriman" else "Rel Neon", Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.headlineLarge)
         CapsuleControls(saved)
+        if (!saved.finished) Button(
+            onClick = { model.toggle() }, enabled = !model.busy,
+            modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF762E), contentColor = Color.Black)
+        ) {
+            Text(when {
+                saved.playing -> "Jeda"
+                saved.hp == 0 -> "Coba lagi"
+                saved.stamp == 0L -> "Mulai pengiriman"
+                else -> "Lanjutkan"
+            })
+        }
         BattleScreen(saved)
         if (saved.playing) return@Column
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
@@ -99,13 +109,11 @@ private fun CourierScreen(model: GameSession) {
             Text("Skill otomatis · " + hero.move)
             HorizontalDivider()
             Text("Kurir aktif · " + saved.courier.label)
-            Text("" + saved.location + "    /    Tahap " + saved.stage + "    /    " + saved.coins + " koin")
             Button(onClick = { model.persist(hero) }, enabled = !model.busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF762E), contentColor = Color.Black)) {
                 Text("Pilih " + hero.label)
             }
-            if (model.message.isNotEmpty()) Text(model.message)
         }
     }
 }
