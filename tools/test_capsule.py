@@ -59,7 +59,8 @@ def test():
     x,y,r,b = bounds()
     tap(x+(r-x)//4,b-(b-y)//6)
     assert bounds() is None
-    assert pkg in shell("dumpsys","activity","activities").split("mResumedActivity")[-1] or pkg in shell("dumpsys","window","windows")
+    assert any("mCurrentFocus" in line and pkg in line
+               for line in shell("dumpsys","window","windows").splitlines())
     shell("input","keyevent","HOME")
     time.sleep(2)
     x,y,r,b = bounds()
@@ -75,4 +76,6 @@ try:
     test()
 finally:
     capture("final")
+    print([line for line in shell("dumpsys","window","windows").splitlines()
+           if "Capsule" in line or "mCurrentFocus" in line or "relneon" in line][:15])
     print(shell("logcat","-d","-s","AndroidRuntime:E")[-2000:])

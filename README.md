@@ -6,11 +6,18 @@
 
 Prototipe idle RPG Android tentang lima kurir di jalur kereta Jakarta.
 
-**Phase 1** menyediakan pemilihan kurir dengan Jetpack Compose dan penyimpanan lokal Room. Ketuk kurir untuk melihat nama skill, lalu tekan **Pilih** untuk menyimpan. Tutup dan buka kembali aplikasi untuk memeriksa pilihan. Tahap dan koin masih bernilai awal. Pertarungan otomatis, overlay, dan hadiah offline direncanakan untuk fase berikutnya.
+**Phase 2 · 0.2.0** menampilkan pratinjau kurir yang tersimpan di atas aplikasi lain. Animasi belum menghitung pertarungan, koin atau progres offline.
 
+1. Pilih kurir dan konfirmasi dengan tombol Pilih.
+2. Ketuk **Aktifkan kapsul** dan izinkan Rel Neon tampil di atas aplikasi lain. Kembali, lalu ketuk **Aktifkan kapsul** lagi. Izin notifikasi memudahkan akses ke tombol berhenti.
+3. Tekan Home atau buka aplikasi lain. Geser kapsul untuk memindahkannya. Ketuk untuk membuka panel. Ketuk bagian animasi untuk menciutkan panel.
+4. **Buka game** menyembunyikan kapsul selama game berada di depan. Gunakan kontrol di game untuk mengganti ukuran atau mengatur ulang posisi.
+5. **Hentikan** pada panel, notifikasi, atau aplikasi mengakhiri layanan. Kapsul tidak dimulai otomatis setelah proses dihentikan.
+
+Posisi awal berada di bawah bilah status. Beberapa aplikasi dapat menyembunyikan overlay. Layanan memakai tipe specialUse dan perlu ditinjau sebelum distribusi melalui Google Play.
 ![Konsep pemilihan kurir dan rute](phase-0/kabut-v4/03-berangkat.png)
 
-*Konsep visual Phase 0. Hanya layar pemilihan kurir yang sudah diimplementasikan.*
+*Konsep visual Phase 0. Menu rute masih berupa rancangan.*
 
 ## APK debug
 

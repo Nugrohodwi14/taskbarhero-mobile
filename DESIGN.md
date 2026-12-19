@@ -14,11 +14,13 @@ Prototipe memperagakan perpindahan layar dengan data contoh. Dari menu Mulai, 29
 
 | Figma | Kotlin atau aset |
 |---|---|
-| [Pilih kurir](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=3-19) | [CourierScreen](app/src/main/java/id/relneon/game/MainActivity.kt#L92) |
-| [Kilat](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-78) · [Bara](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-80) · [Bidik](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-82) · [Gema](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-84) · [Pijar](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-86) | [Sprite](app/src/main/java/id/relneon/game/MainActivity.kt#L79) dan [atlas](app/src/main/res/drawable-nodpi/couriers.png) |
+| [Pilih kurir](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=3-19) | [CourierScreen](app/src/main/java/id/relneon/game/MainActivity.kt#L102) |
+| [Kilat](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-78) · [Bara](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-80) · [Bidik](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-82) · [Gema](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-84) · [Pijar](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-86) | [Sprite](app/src/main/java/id/relneon/game/MainActivity.kt#L89) dan [atlas](app/src/main/res/drawable-nodpi/couriers.png) |
 | [Aksi utama](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-110) | [Tombol pemilihan kurir](app/src/main/java/id/relneon/game/MainActivity.kt) dan [GameStore](app/src/main/java/id/relneon/game/Progress.kt) |
 
-Figma memakai Roboto dan frame 390 × 820. Phase 1 baru mengimplementasikan pemilihan dan penyimpanan kurir. Tautan ini dipelihara manual. Jika komponen dibuat ulang, perbarui ID node di sini dan tautan dokumentasi komponen di Figma. Izin file mengikuti pengaturan tim Altair.
+Figma memakai Roboto dan frame 390 × 820. Phase 2 mencakup pemilihan kurir, penyimpanan dan pratinjau kapsul. Panel memakai Hentikan agar layanan bisa diakhiri secara eksplisit. Tautan ini dipelihara manual. Jika komponen dibuat ulang, perbarui ID node di sini dan tautan dokumentasi komponen di Figma. Izin file mengikuti pengaturan tim Altair.
+
+[Kontrol kapsul](app/src/main/java/id/relneon/game/CapsuleControls.kt) · [Layanan dan panel](app/src/main/java/id/relneon/game/CapsuleService.kt) · [Area gerak](app/src/main/java/id/relneon/game/CapsuleArea.kt)
 
 ## Indeks 33 layar
 
