@@ -1,5 +1,7 @@
 # Rel Neon
 
+[Desain Figma](https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=5-265) · [Coba prototipe](https://www.figma.com/proto/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=3-3&page-id=0-1&starting-point-node-id=3-3&scaling=scale-down) · [Indeks layar dan pemetaan Compose](DESIGN.md)
+
 [![Android](https://github.com/Nugrohodwi14/taskbarhero-mobile/actions/workflows/android.yml/badge.svg)](https://github.com/Nugrohodwi14/taskbarhero-mobile/actions/workflows/android.yml)
 
 Prototipe idle RPG Android tentang lima kurir di jalur kereta Jakarta.

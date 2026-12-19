@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// Figma: https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=2-16
 @Composable
 private fun Sprite(hero: Courier, width: Dp) {
     val atlas = ImageBitmap.imageResource(R.drawable.couriers)
@@ -86,6 +87,7 @@ private fun Sprite(hero: Courier, width: Dp) {
     }
 }
 
+// Figma: https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=3-19
 @Composable
 private fun CourierScreen(model: GameModel) {
     val saved = model.progress
