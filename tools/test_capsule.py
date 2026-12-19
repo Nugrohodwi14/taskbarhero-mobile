@@ -11,7 +11,22 @@ def shell(*args):
 
 def tap(x, y):
     shell("input", "tap", x, y)
-    time.sleep(1)
+    time.sleep(2)
+
+def tap_control(text):
+    for _ in range(6):
+        shell("uiautomator","dump","/sdcard/window.xml")
+        tree = ET.fromstring(shell("cat","/sdcard/window.xml"))
+        for node in tree.iter():
+            label = node.get("text")
+            if label in (text, "Wait"):
+                x,y,r,b = map(int,re.findall(r"\d+",node.get("bounds")))
+                tap((x+r)//2,(y+b)//2)
+                if label == text:
+                    return
+                break
+        time.sleep(2)
+    raise AssertionError("Missing control: " + text)
 
 def bounds():
     dump = shell("dumpsys", "window", "windows")
@@ -32,11 +47,7 @@ def test():
     shell("pm","grant",pkg,"android.permission.POST_NOTIFICATIONS")
     shell("am","start","-W","-n",pkg+"/.MainActivity")
     time.sleep(4)
-    shell("uiautomator","dump","/sdcard/window.xml")
-    tree = ET.fromstring(shell("cat","/sdcard/window.xml"))
-    button = next(n for n in tree.iter() if n.get("text") == "Aktifkan kapsul")
-    x,y,r,b = map(int,re.findall(r"\d+",button.get("bounds")))
-    tap((x+r)//2,(y+b)//2)
+    tap_control("Aktifkan kapsul")
     # Android Settings can suppress overlays. Exercise a normal foreground app.
     shell("am","start","-W","-a","android.intent.action.DIAL")
     time.sleep(2)
