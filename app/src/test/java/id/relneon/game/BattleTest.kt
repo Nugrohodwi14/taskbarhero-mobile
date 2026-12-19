@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class BattleTest {
+    @Test fun eachCourierCanCompleteTheCampaignWithoutGear() {
+        for (hero in Courier.values()) {
+            val initial = start(Progress(courier = hero))
+            val end = Battle.advance(initial, 1000L + Battle.MAX_GAP).state
+            assertTrue("$hero stuck at ${end.stage}", end.finished)
+            assertEquals(300, end.stage)
+            assertEquals(840, end.kills)
+            assertEquals(end, Battle.advance(end, Long.MAX_VALUE).state)
+        }
+    }
+
     private fun start(p: Progress = Progress()) = Battle.toggle(p, 1000)
 
     @Test fun replayMatchesLiveForEveryCourier() {
@@ -56,7 +67,7 @@ class BattleTest {
             assertTrue(hit.special)
             if (hero == Courier.BARA) assertEquals(0,hit.received)
             if (hero == Courier.GEMA) assertEquals(4,result.state.slow)
-            if (hero == Courier.PIJAR) assertTrue(result.state.hp > 50)
+            if (hero == Courier.PIJAR) assertEquals(50 + p.maxHp * 15 / 100 - hit.received, result.state.hp)
         }
         assertTrue(Battle.advance(start(Progress(stage = 10, turn = 2)),1500).hit!!.critical)
     }

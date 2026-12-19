@@ -76,7 +76,7 @@ object Battle {
         val left = (p.enemyHp - damage).coerceAtLeast(0)
         val blocked = skill && p.courier == Courier.BARA
         val received = if (!incoming || blocked || left == 0) 0 else
-            (12 + p.stage + p.sprite % 5 + (if (p.boss) 7 else 0) - p.defense).coerceAtLeast(2)
+            (12 + p.stage * 7 / 10 + p.sprite % 5 + (if (p.boss) 7 else 0) - p.defense).coerceAtLeast(2)
         hp = (hp - received).coerceAtLeast(0)
         val hit = Hit(p.enemyHp - left, received, crit, skill)
         val updated = p.copy(turn = t, hp = hp, enemyHp = left, playing = hp > 0,
