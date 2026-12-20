@@ -32,7 +32,8 @@ def tap_control(text):
     # Compose can expose the button without a text node on this fixed 720x1560 AVD.
     assert pkg in shell("dumpsys","window").split("mCurrentFocus=")[-1][:130]
     capture("before")
-    fallback = {"Buka tas": (585, 238), "Atur": (620, 473), "Bekal": (360, 343),
+    fallback = {"Rute": (478, 253), "Lihat": (630, 525), "Mulai tahap 1": (360, 1410),
+                "Buka tas": (585, 238), "Atur": (620, 473), "Bekal": (360, 343),
                 "Bawa": (601, 532), "Bahan": (570, 343), "Kembali": (133, 90),
                 "Aktifkan kapsul": (360, 362), "Mulai pengiriman": (360, 486)}
     assert text in fallback, text
@@ -75,12 +76,6 @@ def test():
     shell("pm","grant",pkg,"android.permission.POST_NOTIFICATIONS")
     shell("am","start","-W","-n",pkg+"/.MainActivity")
     time.sleep(4)
-    tap_control("Rute")
-    capture("routes")
-    tap_control("Lihat")
-    capture("route-detail")
-    tap_control("Kembali")
-    tap_control("Kembali")
     tap_control("Buka tas")
     capture("bag")
     tap_control("Atur")
@@ -93,7 +88,11 @@ def test():
     capture("materials")
     tap_control("Kembali")
     assert progress()[4:] == (1, 1)
-    tap_control("Mulai pengiriman")
+    tap_control("Rute")
+    capture("routes")
+    tap_control("Lihat")
+    capture("route-detail")
+    tap_control("Mulai tahap 1")
     time.sleep(5)
     capture("battle")
     for frame in range(6):

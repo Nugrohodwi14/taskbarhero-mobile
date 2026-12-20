@@ -239,9 +239,10 @@ fun BattleScreen(p: Progress) {
         Text(p.courier.label + "  Lv. " + p.level + "  ·  HP " + p.hp + "/" + p.maxHp)
         LinearProgressIndicator(progress = { p.hp.toFloat()/p.maxHp }, modifier = Modifier.fillMaxWidth())
         if (!p.finished) {
+            val remaining = if (p.stamp == 0L && p.enemyHp == 0) p.enemyMax else p.enemyHp
             Text(p.opponent + (if (p.boss) "  ·  Bos" else "  ·  Gelombang " + p.wave + "/3") +
-                "  ·  " + p.enemyHp + "/" + p.enemyMax)
-            LinearProgressIndicator(progress = { p.enemyHp.toFloat()/p.enemyMax }, modifier = Modifier.fillMaxWidth())
+                "  ·  " + remaining + "/" + p.enemyMax)
+            LinearProgressIndicator(progress = { remaining.toFloat()/p.enemyMax }, modifier = Modifier.fillMaxWidth())
         }
     }
     AndroidView(factory = { Arena(it,false) }, update = { it.bind(p) },
