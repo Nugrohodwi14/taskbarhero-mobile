@@ -4,6 +4,11 @@
 .idea/
 local.properties
 *.jks
+*.p12
+*.pfx
+*.key
+*.pass
+keystore.properties
 *.keystore
 .env*
 *.apk

@@ -190,10 +190,11 @@ def test():
     assert flags.get("music") == flags.get("saver") == "true", flags
     print("Capsule checks passed")
 
-try:
-    test()
-finally:
-    capture("final")
-    print([line for line in shell("dumpsys","window","windows").splitlines()
-           if "Capsule" in line or "mCurrentFocus" in line or "relneon" in line][:15])
-    print(shell("logcat","-d","-s","AndroidRuntime:E")[-2000:])
+if __name__ == "__main__":
+    try:
+        test()
+    finally:
+        capture("final")
+        print([line for line in shell("dumpsys","window","windows").splitlines()
+               if "Capsule" in line or "mCurrentFocus" in line or "relneon" in line][:15])
+        print(shell("logcat","-d","-s","AndroidRuntime:E")[-2000:])

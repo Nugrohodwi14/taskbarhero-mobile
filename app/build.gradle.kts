@@ -1,18 +1,18 @@
 plugins {
-    id("com.android.application") version "8.7.3"
+    id("com.android.application") version "8.10.1"
     kotlin("android") version "1.9.25"
     kotlin("kapt") version "1.9.25"
 }
 
 android {
     namespace = "id.relneon.game"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "id.relneon.game"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 9
-        versionName = "0.9.0"
+        targetSdk = 36
+        versionCode = 10
+        versionName = "1.0.0"
     }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.15" }
