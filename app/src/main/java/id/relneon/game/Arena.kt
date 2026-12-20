@@ -15,6 +15,9 @@ import kotlin.math.*
 
 /** One renderer for the arena and the compact service window. No combat writes. */
 class Arena(context: Context, private val mini: Boolean) : View(context) {
+    private val prefs = context.getSharedPreferences("capsule", 0)
+    private val saver get() = prefs.getBoolean("saver",false)
+    private val effectsOn get() = prefs.getBoolean("visual",true)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val from = Rect()
     private val to = RectF()
@@ -68,7 +71,7 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
             min(image.width,(cells[i+2]+step-1)/step), min(image.height,(cells[i+3]+step-1)/step))
         val half = from.width() * scale * step / 2
         to.set(x-half, floor-from.height()*scale*step, x+half, floor)
-        ink.colorFilter = if (lit) flash else null
+        ink.colorFilter = if (lit && effectsOn) flash else null
         ink.alpha = opacity
         c.drawBitmap(image, from, to, ink)
         ink.alpha = 255
@@ -77,7 +80,7 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
 
     private fun background(c: Canvas, w: Float, h: Float, elapsed: Float) {
         val image = sky ?: return
-        if (state.playing) offset += elapsed
+        if (state.playing && !saver && effectsOn) offset += elapsed
         val x = w * (.05f + .045f * sin(offset*.33f))
         to.set(-x,0f,w*1.1f-x,h)
         c.drawBitmap(image,null,to,ink)
@@ -102,7 +105,7 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
         val h = height.toFloat()
         val unit = if (mini) min(h*.70f,w*.21f) else w*.17f
         val floor = h*(if (mini) .90f else .875f)
-        val pulse = sin(now*.005f)
+        val pulse = if (saver || !effectsOn) 0f else sin(now*.005f)
         background(canvas,w,h,min(64L,now-last)/1000f)
         last = now
         val pose = Motion.courier(state,hit,ms)
@@ -155,15 +158,15 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
         } else {
             drawPose(canvas,down,Frames.motionDown,p.courier.ordinal*3+pose.ordinal-6,hx,floor,unit/250f,pose==Pose.HURT)
         }
-        if (hit != null && ms < 500) effects(canvas,p,hit,ms,hx,ex,floor,ey-size*.47f,unit)
+        if (effectsOn && hit != null && ms < 500) effects(canvas,p,hit,ms,hx,ex,floor,ey-size*.47f,unit)
         if (mini) {
             ink.color = jade
             canvas.drawRect(w*.29f,h*.08f,w*(.29f+.17f*state.hp/state.maxHp),h*.14f,ink)
             ink.color = coral
             canvas.drawRect(w*.54f,h*.08f,w*(.54f+.17f*state.enemyHp/state.enemyMax),h*.14f,ink)
         }
-        if (isShown && (state.playing || (hit != null && ms < 750) || (!mini && state.hp > 0 && !state.finished)))
-            postInvalidateDelayed(if (mini) 65 else if (state.playing || ms < 750) 32 else 100)
+        if (isShown && (state.playing || (hit != null && ms < 750) || (!saver && effectsOn && !mini && state.hp > 0 && !state.finished)))
+            postInvalidateDelayed(frameDelay(mini, saver, state.playing || ms < 750))
     }
 
     private fun effects(c: Canvas, p: Progress, hit: Hit, ms: Long, hx: Float, ex: Float,

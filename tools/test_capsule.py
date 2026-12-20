@@ -32,7 +32,8 @@ def tap_control(text):
     # Compose can expose the button without a text node on this fixed 720x1560 AVD.
     assert pkg in shell("dumpsys","window").split("mCurrentFocus=")[-1][:130]
     capture("before")
-    fallback = {"Rute": (478, 253), "Lihat": (630, 525), "Mulai tahap 1": (360, 1410),
+    fallback = {"Pengaturan": (132, 119), "Musik": (580, 310),
+                "Hemat baterai": (580, 606), "Rute": (478, 253), "Lihat": (630, 525), "Mulai tahap 1": (360, 1410),
                 "Buka tas": (585, 238), "Atur": (620, 473), "Bekal": (360, 343),
                 "Bawa": (601, 532), "Bahan": (570, 343), "Kembali": (133, 90),
                 "Lihat hasil": (580, 140), "Aktifkan kapsul": (360, 418), "Mulai pengiriman": (360, 486)}
@@ -76,6 +77,12 @@ def test():
     shell("pm","grant",pkg,"android.permission.POST_NOTIFICATIONS")
     shell("am","start","-W","-n",pkg+"/.MainActivity")
     time.sleep(4)
+    tap_control("Pengaturan")
+    capture("settings")
+    tap_control("Musik")
+    tap_control("Hemat baterai")
+    capture("saver")
+    tap_control("Kembali")
     tap_control("Buka tas")
     capture("bag")
     tap_control("Atur")
@@ -163,6 +170,9 @@ def test():
     resumed = progress()
     assert resumed[4:] == (1, 1)
     assert resumed[0] > saved[0] and resumed[2] > saved[2]
+    prefs = ET.fromstring(shell("run-as",pkg,"cat","shared_prefs/capsule.xml"))
+    flags = {n.get("name"): n.get("value") for n in prefs.findall("boolean")}
+    assert flags.get("music") == flags.get("saver") == "true", flags
     print("Capsule checks passed")
 
 try:

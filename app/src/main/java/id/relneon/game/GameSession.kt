@@ -95,6 +95,8 @@ object GameSession {
                     lastWrite = now
                 }
                 if (foreground) {
+                    if (progress != null && leftAt == null && report == null && change == null &&
+                        now - old.stamp in 1..old.stepMillis*2) result.hit?.let { GameAudio.combat(it, next) }
                     val coldStart = if (progress == null && old.playing)
                         old.snapshot().copy(stamp = maxOf(old.stamp, now - Battle.MAX_GAP)) else null
                     val away = awayReport(leftAt ?: coldStart, result.state)

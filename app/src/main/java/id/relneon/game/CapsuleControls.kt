@@ -16,11 +16,9 @@ import androidx.compose.ui.unit.dp
 
 // Figma https://www.figma.com/design/3wb5nNDPhyvnJiMzkg1Tqp/Rel-Neon?node-id=3-896
 @Composable
-fun CapsuleControls(saved: Progress) {
+fun CapsuleControls(saved: Progress, detailed: Boolean = false) {
     val context = LocalContext.current
     val running = CapsuleService.running
-    val prefs = remember { context.getSharedPreferences("capsule", 0) }
-    var large by remember { mutableStateOf(prefs.getBoolean("large", false)) }
     var settings by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf("") }
     val service = Intent(context, CapsuleService::class.java)
@@ -44,7 +42,7 @@ fun CapsuleControls(saved: Progress) {
         hint = if (Settings.canDrawOverlays(context)) "Izin aktif. Ketuk Aktifkan kapsul." else
             "Izin belum aktif. Pilih Rel Neon di pengaturan untuk memberi izin."
     }
-    Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.padding(horizontal = if (detailed) 0.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Button(onClick = {
             when {
                 running -> context.stopService(service)
@@ -57,17 +55,7 @@ fun CapsuleControls(saved: Progress) {
         )) { Text(if (running) "Hentikan kapsul" else "Aktifkan kapsul") }
         if (running) {
             Text("Tekan Home untuk melihat " + saved.courier.label + ". Ketuk kapsul untuk membuka panel atau geser untuk memindahkannya.")
-            Row {
-                TextButton(onClick = {
-                    large = !large
-                    prefs.edit().putBoolean("large", large).apply()
-                    CapsuleService.refresh()
-                }) { Text(if (large) "Ukuran ringkas" else "Perbesar kapsul") }
-                TextButton(onClick = {
-                    prefs.edit().remove("x").remove("y").apply()
-                    CapsuleService.refresh()
-                }) { Text("Atur ulang posisi") }
-            }
+            if (!detailed) Text("Atur ukuran dan posisi di Pengaturan.", style = MaterialTheme.typography.bodySmall)
         }
         if (hint.isNotEmpty()) Text(hint)
         CapsuleService.error?.let { Text(it) }

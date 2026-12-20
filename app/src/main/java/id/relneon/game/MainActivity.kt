@@ -18,6 +18,16 @@ import androidx.compose.ui.unit.*
 import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        GameAudio.resume(this)
+    }
+
+    override fun onPause() {
+        GameAudio.pause()
+        super.onPause()
+    }
+
     override fun onStart() {
         super.onStart()
         GameSession.init(this)
@@ -72,6 +82,11 @@ private fun CourierScreen(model: GameSession) {
         }
         return
     }
+    var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (settings) {
+        SettingsScreen(saved) { settings = false }
+        return
+    }
     model.report?.let { report ->
         ReportScreen(report, close = { model.report = null }, retry = {
             model.report = null
@@ -90,11 +105,11 @@ private fun CourierScreen(model: GameSession) {
         return
     }
     var hero by remember(saved.courier) { mutableStateOf(saved.courier) }
-    Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+    Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("REL NEON    /    JAKARTA", Modifier.weight(1f),
-                style = MaterialTheme.typography.labelLarge, color = Color(0xFF904016))
+            TextButton(onClick = { settings = true }) { Text("Pengaturan") }
+            Spacer(Modifier.weight(1f))
             saved.departure?.let { start ->
                 TextButton(onClick = { model.report = Report(start, saved) }) {
                     Text(if (saved.region > (start.stage-1)/100) "Rute terbuka" else "Lihat hasil")
@@ -102,7 +117,7 @@ private fun CourierScreen(model: GameSession) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (saved.playing) "Pengiriman" else "Rel Neon", Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
+            Text(when { saved.playing -> "Pengiriman"; saved.stamp > 0 && saved.hp > 0 && !saved.finished -> "Jeda"; else -> "Rel Neon" }, Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
             if (!saved.playing && saved.checkpoint == null) {
                 TextButton(onClick = { routes = true }) { Text("Rute") }
                 TextButton(onClick = { bag = true }) { Text("Buka tas") }
@@ -129,6 +144,9 @@ private fun CourierScreen(model: GameSession) {
                 else -> "Lanjutkan"
             })
         }
+        if (!saved.playing && saved.stamp > 0 && !saved.finished && saved.hp > 0)
+            Text("Duel dan progres offline dijeda.", Modifier.padding(horizontal = 20.dp),
+                style = MaterialTheme.typography.bodyMedium)
         BattleScreen(saved)
         if (saved.playing || saved.checkpoint != null) return@Column
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
