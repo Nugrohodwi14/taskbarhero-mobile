@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.*
 import android.os.SystemClock
 import android.view.View
+import android.util.LruCache
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -16,18 +17,31 @@ import kotlin.math.*
 /** One renderer for the arena and the compact service window. No combat writes. */
 class Arena(context: Context, private val mini: Boolean) : View(context) {
     private val prefs = context.getSharedPreferences("capsule", 0)
-    private val saver get() = prefs.getBoolean("saver",false)
-    private val effectsOn get() = prefs.getBoolean("visual",true)
+    private var saver = false
+    private var effectsOn = true
+    private var turnMillis = Battle.STEP
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val from = Rect()
     private val to = RectF()
     private val step = if (mini) 4 else 2
-    private fun sheet(id: Int) = BitmapFactory.decodeResource(resources, id,
-        BitmapFactory.Options().apply { inSampleSize = step })
+    // All sheets are nodpi. Cache by resource and sample size across panel rebuilds.
+    private companion object {
+        val sheets = object : LruCache<Long, Bitmap>(
+            minOf(Runtime.getRuntime().maxMemory() / 12, 12L * 1024 * 1024).toInt()
+        ) {
+            override fun sizeOf(key: Long, value: Bitmap) = value.allocationByteCount
+        }
+    }
+
+    private fun sheet(id: Int): Bitmap {
+        val key = id.toLong() * 8 + step
+        return sheets.get(key) ?: BitmapFactory.decodeResource(resources, id,
+            BitmapFactory.Options().apply { inSampleSize = step }).also { sheets.put(key, it) }
+    }
 
     private val run = sheet(R.drawable.motion_run)
-    private val down = sheet(R.drawable.motion_down)
-    private val bosses = sheet(R.drawable.motion_boss)
+    private val down by lazy { sheet(R.drawable.motion_down) }
+    private val bosses by lazy { sheet(R.drawable.motion_boss) }
     private lateinit var idle: Bitmap
     private lateinit var attack: Bitmap
     private lateinit var idleBounds: IntArray
@@ -45,6 +59,9 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
     private val flash = PorterDuffColorFilter(Color.argb(156,255,236,191), PorterDuff.Mode.SRC_ATOP)
 
     fun bind(p: Progress) {
+        saver = prefs.getBoolean("saver",false)
+        effectsOn = prefs.getBoolean("visual",true)
+        turnMillis = p.stepMillis
         if (region < 0 || state.stamp != p.stamp || state.playing != p.playing) {
             clock = SystemClock.uptimeMillis() - (System.currentTimeMillis() - p.stamp).coerceIn(0, 1000)
             event = if (p.playing || p.hp == 0 || p.finished) GameSession.hit else null
@@ -97,7 +114,7 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
     override fun onDraw(canvas: Canvas) {
         if (region < 0) return
         val now = SystemClock.uptimeMillis()
-        val ms = (now-clock).coerceAtLeast(0) * Battle.STEP / state.stepMillis
+        val ms = (now-clock).coerceAtLeast(0) * Battle.STEP / turnMillis
         val hit = event
         val dead = hit?.defeated
         val p = dead ?: state
@@ -138,7 +155,7 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
         if (!mini) {
             ink.color = 0x50301F16
             canvas.drawOval(hx-unit*.45f,floor-unit*.04f,hx+unit*.45f,floor+unit*.06f,ink)
-            canvas.drawOval(ex-size*.45f,floor-unit*.04f,ex+size*.45f,floor+unit*.06f,ink)
+            if (!state.finished && (dead == null || ms < Motion.EXIT)) canvas.drawOval(ex-size*.45f,floor-unit*.04f,ex+size*.45f,floor+unit*.06f,ink)
         }
         val gone = dead != null && ms >= Motion.EXIT && !state.finished
         if (!gone && !(state.finished && dead == null)) {
@@ -165,7 +182,7 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
             ink.color = coral
             canvas.drawRect(w*.54f,h*.08f,w*(.54f+.17f*state.enemyHp/state.enemyMax),h*.14f,ink)
         }
-        if (isShown && (state.playing || (hit != null && ms < 750) || (!saver && effectsOn && !mini && state.hp > 0 && !state.finished)))
+        if (isShown && (state.playing || (hit != null && ms < 750) || (!saver && effectsOn && !mini && state.stamp == 0L)))
             postInvalidateDelayed(frameDelay(mini, saver, state.playing || ms < 750))
     }
 

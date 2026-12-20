@@ -42,18 +42,22 @@ object GameSession {
     fun capsule(value: Boolean) { overlay = value; schedule() }
 
     private fun schedule() {
-        if (foreground || overlay) {
-            if (loop == null) loop = scope.launch {
-                while (isActive) {
-                    if (progress == null || progress?.playing == true) sync()
-                    delay(250)
-                }
-            }
-        } else {
+        if (!foreground && !overlay) {
+            if (loop == null) return
             loop?.cancel()
             loop = null
             scope.launch { sync(force = true) }
+            return
         }
+        if (loop?.isActive == true) return
+        loop = scope.launch(start = CoroutineStart.LAZY) {
+            while (isActive) {
+                val wait = nextDelay(progress, System.currentTimeMillis(), message.isNotEmpty()) ?: break
+                if (wait > 0) delay(wait)
+                if (progress?.playing != false || message.isNotEmpty()) sync()
+            }
+        }
+        loop?.start()
     }
 
     fun persist(hero: Courier? = null) = command { p, _ ->
@@ -79,7 +83,14 @@ object GameSession {
         if (busy) return
         busy = true
         scope.launch {
-            try { sync(true, change) } finally { busy = false }
+            try { sync(true, change) } finally {
+                busy = false
+                if (foreground || overlay) {
+                    loop?.cancel()
+                    loop = null
+                    schedule()
+                }
+            }
         }
     }
 
@@ -88,9 +99,11 @@ object GameSession {
             try {
                 val old = progress ?: saves.load() ?: Progress()
                 val now = System.currentTimeMillis()
-                val result = Battle.advance(old, now)
+                val result = if (old.playing && now - old.stamp > 5000L)
+                    withContext(Dispatchers.Default) { Battle.advance(old, now) }
+                else Battle.advance(old, now)
                 val next = (change?.invoke(result.state, now) ?: result.state).recordDeparture(old)
-                if (force || now - lastWrite >= 5000 || next.kills != old.kills || next.playing != old.playing) {
+                if (requiresSave(old, next, force, now - lastWrite)) {
                     saves.save(next)
                     lastWrite = now
                 }
@@ -106,9 +119,11 @@ object GameSession {
                         report = Report(next.departure ?: old.snapshot(), next)
                 }
                 if (old.stamp != next.stamp || change != null) hit = result.hit
-                progress = next
+                if (progress != next) {
+                    progress = next
+                    CapsuleService.update(next)
+                }
                 message = ""
-                CapsuleService.update(next)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

@@ -6,7 +6,7 @@
 
 Prototipe idle RPG Android tentang lima kurir di jalur kereta Jakarta.
 
-**Phase 8 · 0.8.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
+**Phase 9 · 0.9.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
 
 Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Setiap kroco memakai dua pose dengan kilatan saat terkena serangan dan efek menghilang saat kalah. Ketiga bos masing-masing memakai empat pose. Arena menampilkan latar paralaks dan angka damage serta pemulihan. Kapsul memakai urutan yang sama dengan lebih sedikit partikel dan tanpa angka mengambang.
 
@@ -15,6 +15,12 @@ Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Set
 3. Tekan Home atau buka aplikasi lain. Geser kapsul untuk memindahkannya. Ketuk untuk membuka panel. Ketuk bagian animasi untuk menciutkan panel.
 4. **Buka game** menyembunyikan kapsul selama game berada di depan. Gunakan kontrol di game untuk mengganti ukuran atau mengatur ulang posisi.
 5. **Hentikan** pada panel, notifikasi, atau aplikasi mengakhiri layanan. Kapsul tidak dimulai otomatis setelah proses dihentikan.
+
+## Performa dan keseimbangan
+
+Duel aktif mengikuti waktu giliran, termasuk bonus tempo. Saat jeda, pengatur giliran berhenti. Saat layar mati, kapsul dilepas dan progres dihitung saat kembali. Simulasi di atas lima detik dijalankan di luar thread tampilan. Cache gambar arena dan kapsul dibatasi hingga 12 MiB atau seperdua belas heap aplikasi, mana yang lebih kecil.
+
+Serangan dasar Bara dan Gema naik 16%, Pijar 12%, dibulatkan ke bawah sebelum bonus peralatan. Pengujian otomatis membandingkan waktu tamat kelima kurir tanpa peralatan dan membandingkan progres langsung dengan simulasi offline saat tempo berubah.
 
 ## Pengaturan
 

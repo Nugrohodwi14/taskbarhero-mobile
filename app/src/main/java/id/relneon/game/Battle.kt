@@ -20,7 +20,16 @@ val Progress.limit get() = when (courier) {
     Courier.BIDIK -> 3
 }
 val Progress.defense get() = 3 + level + Gear.BATTERY.bonus(this) + if (courier == Courier.BARA) 6 else 0
-val Progress.attack get() = 16 + level * 3 + Gear.WEAPON.bonus(this) + Gear.SHOCK.bonus(this) + if (courier == Courier.BIDIK) 4 else 0
+val Progress.attack: Int get() {
+    val base = 16 + level * 3
+    val bonus = when (courier) {
+        Courier.KILAT -> 0
+        Courier.BIDIK -> 4
+        Courier.BARA, Courier.GEMA -> base * 16 / 100
+        Courier.PIJAR -> base * 12 / 100
+    }
+    return base + bonus + Gear.WEAPON.bonus(this) + Gear.SHOCK.bonus(this)
+}
 
 data class Hit(val dealt: Int, val received: Int, val critical: Boolean, val special: Boolean,
                val healed: Int = 0, val defeated: Progress? = null)
@@ -42,11 +51,14 @@ object Battle {
     fun advance(p: Progress, now: Long): Result {
         if (!p.playing || p.finished || now <= p.stamp) return Result(p)
         val gap = (now - p.stamp).coerceAtMost(MAX_GAP)
+        if (gap < p.stepMillis) return Result(p)
         var state = p
         var event: Hit? = null
         var remaining = gap
-        while (state.playing && remaining >= state.stepMillis) {
-            remaining -= state.stepMillis
+        while (state.playing) {
+            val step = state.stepMillis
+            if (remaining < step) break
+            remaining -= step
             val result = tick(state)
             state = result.state
             event = result.hit

@@ -80,13 +80,15 @@ class CapsuleService : Service() {
     private fun redraw() {
         val root = panel ?: return
         (root.getChildAt(0) as? Arena)?.bind(progress)
-        (root.getChildAt(1) as? TextView)?.text = progress.courier.label + " · " +
+        val label = root.getChildAt(1) as? TextView ?: return
+        val status = progress.courier.label + " · " +
             when {
                 progress.finished -> "Selesai"
                 progress.hp == 0 -> "Tumbang"
                 progress.playing -> "Tahap " + progress.stage
                 else -> "Jeda"
             } + " · " + progress.coins + " koin"
+        if (label.text != status) label.text = status
     }
 
     private val screen = object : BroadcastReceiver() {
@@ -126,8 +128,9 @@ class CapsuleService : Service() {
     private fun render() {
         clearPanel()
         if (!Settings.canDrawOverlays(this)) return fail()
-        GameSession.capsule(!visible && getSystemService(android.os.PowerManager::class.java).isInteractive)
-        if (visible) {
+        val interactive = getSystemService(android.os.PowerManager::class.java).isInteractive
+        GameSession.capsule(!visible && interactive)
+        if (visible || !interactive) {
             expanded = false
             return
         }

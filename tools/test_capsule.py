@@ -36,7 +36,7 @@ def tap_control(text):
                 "Hemat baterai": (580, 606), "Rute": (478, 253), "Lihat": (630, 525), "Mulai tahap 1": (360, 1410),
                 "Buka tas": (585, 238), "Atur": (620, 473), "Bekal": (360, 343),
                 "Bawa": (601, 532), "Bahan": (570, 343), "Kembali": (133, 90),
-                "Lihat hasil": (580, 140), "Aktifkan kapsul": (360, 418), "Mulai pengiriman": (360, 486)}
+                "Lihat hasil": (580, 140), "Jeda": (360, 502), "Lanjutkan": (360, 502), "Aktifkan kapsul": (360, 418), "Mulai pengiriman": (360, 486)}
     assert text in fallback, text
     tap(*fallback[text])
 
@@ -107,6 +107,14 @@ def test():
         capture(f"motion-{frame}")
     initial = progress()
     assert initial[0] > 0 and initial[3] == 1
+    tap_control("Jeda")
+    paused = progress()
+    assert paused[3] == 0
+    time.sleep(5)
+    assert progress() == paused
+    capture("paused")
+    tap_control("Lanjutkan")
+    assert progress()[3] == 1
     tap_control("Lihat hasil")
     capture("report")
     tap_control("Kembali")
