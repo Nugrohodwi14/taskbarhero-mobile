@@ -29,7 +29,7 @@ object GameSession {
     fun init(context: Context) {
         if (::saves.isInitialized) return
         saves = Room.databaseBuilder(context.applicationContext, GameDatabase::class.java, "rel-neon.db")
-            .addMigrations(battleMigration, bagMigration).build().saves()
+            .addMigrations(battleMigration, bagMigration, routeMigration).build().saves()
     }
 
     fun activity(value: Boolean) { foreground = value; schedule() }
@@ -51,11 +51,20 @@ object GameSession {
     }
 
     fun persist(hero: Courier? = null) = command { p, _ ->
-        if (hero == null || hero == p.courier) p else p.copy(courier = hero, charge = 0)
+        if (p.checkpoint != null || hero == null || hero == p.courier) p else p.copy(courier = hero, charge = 0)
     }
 
     fun inventory(change: (Progress) -> Progress) = command { p, _ ->
-        if (p.playing) p else change(p)
+        if (p.playing || p.checkpoint != null) p else change(p)
+    }
+
+    fun route(target: Int?) = command { p, now ->
+        if (target == null) p.returnHome()
+        else if (target == p.stage && !p.finished && !p.playing && p.checkpoint == null) Battle.toggle(p, now)
+        else {
+            val replay = p.replay(target)
+            if (replay == p) p else Battle.toggle(replay, now)
+        }
     }
 
     fun toggle() = command { p, now -> Battle.toggle(p, now) }
@@ -79,7 +88,8 @@ object GameSession {
                     saves.save(next)
                     lastWrite = now
                 }
-                if (old.playing && now - old.stamp >= 10000) {
+                if (old.checkpoint != next.checkpoint) summary = ""
+                else if (old.playing && now - old.stamp >= 10000) {
                     summary = "Selama pergi · " + (next.kills-old.kills) + " musuh   +" +
                         (next.coins-old.coins) + " koin   +" + (next.xp-old.xp) + " XP   +" +
                         (next.loot-old.loot) + " pelat"

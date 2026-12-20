@@ -249,6 +249,7 @@ fun BattleScreen(p: Progress) {
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         val hit = GameSession.hit
         Text(when {
+            p.finished && p.checkpoint != null -> "Tahap ulang selesai · Hadiah tersimpan"
             p.finished -> "Semua rute selesai!"
             p.hp == 0 -> "Kurir tumbang. Hadiah tetap tersimpan."
             !p.playing -> if (p.stamp == 0L) "Siap berangkat" else "Dijeda"

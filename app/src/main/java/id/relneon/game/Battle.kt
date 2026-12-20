@@ -101,7 +101,7 @@ object Battle {
         if (left > 0) return Result(updated, hit)
 
         val clear = p.boss || p.wave == 3
-        val finished = clear && p.stage == 300
+        val finished = clear && (p.stage == 300 || p.checkpoint != null)
         val next = updated.copy(
             activated = if (clear) 0 else p.activated,
             stage = if (clear && !finished) p.stage + 1 else p.stage,

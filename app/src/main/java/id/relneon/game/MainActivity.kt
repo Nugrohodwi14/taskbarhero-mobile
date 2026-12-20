@@ -72,6 +72,11 @@ private fun CourierScreen(model: GameSession) {
         }
         return
     }
+    var routes by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (routes && !saved.playing && saved.checkpoint == null) {
+        RouteScreen(saved) { routes = false }
+        return
+    }
     var bag by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     if (bag && !saved.playing) {
         BagScreen(saved) { bag = false }
@@ -84,7 +89,18 @@ private fun CourierScreen(model: GameSession) {
             style = MaterialTheme.typography.labelLarge, color = Color(0xFF904016))
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(if (saved.playing) "Pengiriman" else "Rel Neon", Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
-            if (!saved.playing) TextButton(onClick = { bag = true }) { Text("Buka tas") }
+            if (!saved.playing && saved.checkpoint == null) {
+                TextButton(onClick = { routes = true }) { Text("Rute") }
+                TextButton(onClick = { bag = true }) { Text("Buka tas") }
+            }
+        }
+        saved.checkpoint?.let { home ->
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                Text("Ulang tahap ${saved.stage}   ·   Rute utama ${home.stage}", style = MaterialTheme.typography.titleMedium)
+                Text("+${saved.coins-home.coins} koin   +${saved.xp-home.xp} XP   +${saved.loot-home.loot} pelat")
+                if (!saved.playing) OutlinedButton(onClick = { model.route(null) }, enabled = !model.busy,
+                    modifier = Modifier.fillMaxWidth()) { Text("Kembali ke rute utama") }
+            }
         }
         CapsuleControls(saved)
         if (!saved.finished) Button(
@@ -100,7 +116,7 @@ private fun CourierScreen(model: GameSession) {
             })
         }
         BattleScreen(saved)
-        if (saved.playing) return@Column
+        if (saved.playing || saved.checkpoint != null) return@Column
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
             Courier.values().forEach { item ->
                 Column(Modifier.width(70.dp).clickable(enabled = !model.busy) { hero = item },

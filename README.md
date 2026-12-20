@@ -6,7 +6,7 @@
 
 Prototipe idle RPG Android tentang lima kurir di jalur kereta Jakarta.
 
-**Phase 5 · 0.5.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
+**Phase 6 · 0.6.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
 
 Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Setiap kroco memakai dua pose dengan kilatan saat terkena serangan dan efek menghilang saat kalah. Ketiga bos masing-masing memakai empat pose. Arena menampilkan latar paralaks dan angka damage serta pemulihan. Kapsul memakai urutan yang sama dengan lebih sedikit partikel dan tanpa angka mengambang.
 
@@ -15,6 +15,12 @@ Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Set
 3. Tekan Home atau buka aplikasi lain. Geser kapsul untuk memindahkannya. Ketuk untuk membuka panel. Ketuk bagian animasi untuk menciutkan panel.
 4. **Buka game** menyembunyikan kapsul selama game berada di depan. Gunakan kontrol di game untuk mengganti ukuran atau mengatur ulang posisi.
 5. **Hentikan** pada panel, notifikasi, atau aplikasi mengakhiri layanan. Kapsul tidak dimulai otomatis setelah proses dihentikan.
+
+## Pilih rute
+
+Buka **Rute** sebelum berangkat atau saat jeda. Priok terbuka setelah tahap 100 dan Kuningan setelah tahap 200. Pilih tahap melalui penggeser, tombol satu langkah atau nomor bos.
+
+**Ulang tahap** menjalankan satu tahap yang sudah selesai. Hadiah langsung masuk dan bekal terpakai seperti biasa. Tekan **Kembali ke rute utama** setelah menang, kalah atau menjeda pengulangan. Posisi duel utama tetap tersimpan. Perubahan kurir dan tas tersedia kembali di rute utama.
 
 ## Aturan MVP
 
@@ -28,7 +34,7 @@ Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Set
 Posisi awal berada di bawah bilah status. Beberapa aplikasi dapat menyembunyikan overlay. Layanan memakai tipe specialUse dan perlu ditinjau sebelum distribusi melalui Google Play.
 ![Konsep pemilihan kurir dan rute](phase-0/kabut-v4/03-berangkat.png)
 
-*Konsep visual Phase 0. Menu rute masih berupa rancangan.*
+*Konsep visual Phase 0. Menu Rute tersedia saat permainan dijeda.*
 
 ## APK debug
 
