@@ -32,6 +32,13 @@ private fun Option(label: String, checked: Boolean, change: (Boolean) -> Unit) {
 fun SettingsScreen(saved: Progress, close: () -> Unit) {
     BackHandler(onBack = close)
     val context = LocalContext.current
+    var privacy by remember { mutableStateOf(false) }
+    if (privacy) {
+        val policy = remember { context.resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() } }
+        AlertDialog(onDismissRequest = { privacy = false },
+            text = { Text(policy, Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton(onClick = { privacy = false }) { Text("Tutup") } })
+    }
     val prefs = remember { context.getSharedPreferences("capsule",0) }
     var music by remember { mutableStateOf(prefs.getBoolean("music",false)) }
     var sounds by remember { mutableStateOf(prefs.getBoolean("sounds",true)) }
@@ -83,6 +90,8 @@ fun SettingsScreen(saved: Progress, close: () -> Unit) {
             }
             Slider(value = y,onValueChange = { y = it },onValueChangeFinished = { display() })
             TextButton(onClick = { x = .5f; y = 0f; display() }) { Text("Atur ulang posisi") }
+            HorizontalDivider()
+            TextButton(onClick = { privacy = true }) { Text("Kebijakan privasi") }
         }
     }
 }

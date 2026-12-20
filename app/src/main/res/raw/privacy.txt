@@ -1,0 +1,16 @@
+Kebijakan privasi Rel Neon
+20 Desember 2026
+
+Rel Neon (id.relneon.game) adalah game Android dari Nugrohodwi14. Game ini tidak memerlukan akun, tidak menampilkan iklan, dan tidak mengirim data permainan ke server pengembang atau pihak lain.
+
+Data di perangkat
+Rel Neon menyimpan progres, kurir, hasil duel, waktu permainan, isi tas, pengaturan suara dan posisi kapsul di perangkat. Waktu perangkat digunakan untuk menghitung progres offline. Game tidak meminta akses ke kontak, lokasi, kamera atau mikrofon.
+
+Mode kapsul
+Jika kamu mengaktifkannya, izin tampil di atas aplikasi lain memungkinkan Rel Neon menampilkan duel. Layanan latar depan menjaga kapsul tetap berjalan dan menyediakan kontrol berhenti melalui notifikasi. Rel Neon tidak membaca atau merekam isi aplikasi lain. Informasi yang tampil di kapsul dapat terlihat oleh orang yang melihat layar perangkatmu.
+
+Kontrol dan penghapusan
+Kamu bisa menghentikan kapsul dari game atau panel kapsul dan mencabut izin di pengaturan Android. Data lokal disimpan sampai kamu menghapus penyimpanan aplikasi atau mencopot game. Tindakan ini menghapus progres lokal dan tidak dapat dibatalkan.
+
+Kontak
+Untuk pertanyaan privasi, hubungi pengembang melalui https://github.com/Nugrohodwi14/taskbarhero-mobile/issues. Laporan di halaman tersebut bersifat publik. Jangan kirim data pribadi.

@@ -4,9 +4,9 @@
 
 [![Android](https://github.com/Nugrohodwi14/taskbarhero-mobile/actions/workflows/android.yml/badge.svg)](https://github.com/Nugrohodwi14/taskbarhero-mobile/actions/workflows/android.yml)
 
-Prototipe idle RPG Android tentang lima kurir di jalur kereta Jakarta.
+Idle RPG Android tentang lima kurir di jalur kereta Jakarta.
 
-**Phase 9 · 0.9.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
+**Phase 10 · 1.0.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
 
 Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Setiap kroco memakai dua pose dengan kilatan saat terkena serangan dan efek menghilang saat kalah. Ketiga bos masing-masing memakai empat pose. Arena menampilkan latar paralaks dan angka damage serta pemulihan. Kapsul memakai urutan yang sama dengan lebih sedikit partikel dan tanpa angka mengambang.
 
@@ -54,13 +54,17 @@ Posisi awal berada di bawah bilah status. Beberapa aplikasi dapat menyembunyikan
 
 *Konsep visual Phase 0. Menu Rute tersedia saat permainan dijeda.*
 
+## Kandidat rilis 1.0.0
+
+Lihat [persiapan Google Play](release/PLAY.md) dan [kebijakan privasi](app/src/main/res/raw/privacy.txt). CI membuat APK dan AAB produksi tanpa tanda tangan serta menguji varian rilis di Android 16 dengan kunci sementara. Kunci uji tidak digunakan untuk distribusi produksi. Aplikasi belum dipublikasikan ke Google Play.
+
 ## APK debug
 
 Buka [GitHub Actions](https://github.com/Nugrohodwi14/taskbarhero-mobile/actions/workflows/android.yml), pilih build sukses, lalu unduh dan ekstrak artefak **rel-neon-debug**. Minimum Android 8.0 (API 26). APK debug ditujukan untuk pengujian. Tanda tangan debug dapat berbeda antar-run CI.
 
 ## Build lokal
 
-Gunakan JDK 17 dan Android SDK Platform 35. Buka folder ini di Android Studio atau atur ANDROID_HOME ke direktori SDK. Dari PowerShell jalankan
+Gunakan JDK 17 dan Android SDK Platform 36. Buka folder ini di Android Studio atau atur ANDROID_HOME ke direktori SDK. Dari PowerShell jalankan
 
 ```powershell
 .\gradlew.bat testDebugUnitTest assembleDebug
