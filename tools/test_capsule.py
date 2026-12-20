@@ -17,12 +17,19 @@ def tap(x, y):
     time.sleep(2)
 
 def tap_control(text):
-    for _ in range(3):
+    for _ in range(5):
         shell("uiautomator","dump","/sdcard/window.xml")
         tree = ET.fromstring(shell("cat","/sdcard/window.xml"))
+        # A stalled Pixel Launcher can cover the freshly booted test AVD.
+        # Dismiss only its dialog. A game ANR must fail this test.
+        labels = [node.get("text", "") for node in tree.iter()]
+        launcher = any("Pixel Launcher" in label and "responding" in label for label in labels)
+        if "Wait" in labels and not launcher:
+            raise AssertionError(labels)
+        target = "Close app" if launcher else text
         for node in tree.iter():
             label = node.get("text")
-            if label == text or label == "Wait":
+            if label == target:
                 x,y,r,b = map(int,re.findall(r"\d+",node.get("bounds")))
                 tap((x+r)//2,(y+b)//2)
                 if label == text:
@@ -32,8 +39,8 @@ def tap_control(text):
     # Compose can expose the button without a text node on this fixed 720x1560 AVD.
     assert pkg in shell("dumpsys","window").split("mCurrentFocus=")[-1][:130]
     capture("before")
-    fallback = {"Pengaturan": (132, 119), "Musik": (580, 310),
-                "Hemat baterai": (580, 606), "Rute": (478, 253), "Lihat": (630, 525), "Mulai tahap 1": (360, 1410),
+    fallback = {"Pengaturan": (132, 119), "Musik": (580, 372),
+                "Hemat baterai": (580, 675), "Rute": (478, 253), "Lihat": (630, 525), "Mulai tahap 1": (360, 1410),
                 "Buka tas": (585, 238), "Atur": (620, 473), "Bekal": (360, 343),
                 "Bawa": (601, 532), "Bahan": (570, 343), "Kembali": (133, 90),
                 "Lihat hasil": (580, 140), "Jeda": (360, 502), "Lanjutkan": (360, 502), "Aktifkan kapsul": (360, 418), "Mulai pengiriman": (360, 486)}
