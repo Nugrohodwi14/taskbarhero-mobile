@@ -22,17 +22,23 @@ object GameSession {
         private set
     var message by mutableStateOf("")
         private set
-    var summary by mutableStateOf("")
+    private var leftAt: Departure? = null
+    var report by mutableStateOf<Report?>(null)
     var busy by mutableStateOf(false)
         private set
 
     fun init(context: Context) {
         if (::saves.isInitialized) return
         saves = Room.databaseBuilder(context.applicationContext, GameDatabase::class.java, "rel-neon.db")
-            .addMigrations(battleMigration, bagMigration, routeMigration).build().saves()
+            .addMigrations(battleMigration, bagMigration, routeMigration, reportMigration).build().saves()
     }
 
-    fun activity(value: Boolean) { foreground = value; schedule() }
+    fun activity(value: Boolean) {
+        if (!value && foreground) leftAt = progress?.takeIf { it.playing }?.snapshot()
+        foreground = value
+        if (value && leftAt != null) scope.launch { sync() }
+        schedule()
+    }
     fun capsule(value: Boolean) { overlay = value; schedule() }
 
     private fun schedule() {
@@ -83,16 +89,19 @@ object GameSession {
                 val old = progress ?: saves.load() ?: Progress()
                 val now = System.currentTimeMillis()
                 val result = Battle.advance(old, now)
-                val next = change?.invoke(result.state, now) ?: result.state
+                val next = (change?.invoke(result.state, now) ?: result.state).recordDeparture(old)
                 if (force || now - lastWrite >= 5000 || next.kills != old.kills || next.playing != old.playing) {
                     saves.save(next)
                     lastWrite = now
                 }
-                if (old.checkpoint != next.checkpoint) summary = ""
-                else if (old.playing && now - old.stamp >= 10000) {
-                    summary = "Selama pergi · " + (next.kills-old.kills) + " musuh   +" +
-                        (next.coins-old.coins) + " koin   +" + (next.xp-old.xp) + " XP   +" +
-                        (next.loot-old.loot) + " pelat"
+                if (foreground) {
+                    val coldStart = if (progress == null && old.playing)
+                        old.snapshot().copy(stamp = maxOf(old.stamp, now - Battle.MAX_GAP)) else null
+                    val away = awayReport(leftAt ?: coldStart, result.state)
+                    leftAt = null
+                    if (away != null) report = away
+                    else if (old.playing && !result.state.playing && change == null)
+                        report = Report(next.departure ?: old.snapshot(), next)
                 }
                 if (old.stamp != next.stamp || change != null) hit = result.hit
                 progress = next

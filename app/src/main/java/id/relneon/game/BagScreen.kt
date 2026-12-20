@@ -15,7 +15,7 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.*
 
 @Composable
-private fun ItemIcon(atlas: ImageBitmap, index: Int, side: Dp = 40.dp) {
+internal fun ItemIcon(atlas: ImageBitmap, index: Int, side: Dp = 40.dp) {
     Canvas(Modifier.size(side)) {
         val cell = atlas.width / 4
         val px = size.width.toInt()

@@ -35,7 +35,7 @@ def tap_control(text):
     fallback = {"Rute": (478, 253), "Lihat": (630, 525), "Mulai tahap 1": (360, 1410),
                 "Buka tas": (585, 238), "Atur": (620, 473), "Bekal": (360, 343),
                 "Bawa": (601, 532), "Bahan": (570, 343), "Kembali": (133, 90),
-                "Aktifkan kapsul": (360, 362), "Mulai pengiriman": (360, 486)}
+                "Lihat hasil": (580, 140), "Aktifkan kapsul": (360, 418), "Mulai pengiriman": (360, 486)}
     assert text in fallback, text
     tap(*fallback[text])
 
@@ -100,6 +100,9 @@ def test():
         capture(f"motion-{frame}")
     initial = progress()
     assert initial[0] > 0 and initial[3] == 1
+    tap_control("Lihat hasil")
+    capture("report")
+    tap_control("Kembali")
     tap_control("Aktifkan kapsul")
     capture("active")
     assert "CapsuleService" in shell("dumpsys","activity","services",pkg)
@@ -129,6 +132,7 @@ def test():
     x,y,r,b = bounds()
     tap(x+(r-x)//4,b-(b-y)//6)
     assert bounds() is None
+    capture("away")
     assert any("mCurrentFocus" in line and pkg in line
                for line in shell("dumpsys","window").splitlines())
     shell("input","keyevent","HOME")

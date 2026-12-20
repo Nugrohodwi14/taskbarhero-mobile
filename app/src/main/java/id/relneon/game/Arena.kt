@@ -261,10 +261,6 @@ fun BattleScreen(p: Progress) {
         }, style = MaterialTheme.typography.titleMedium)
         Text(p.courier.move + " " + p.charge + "/" + p.limit + "  ·  ATK " + p.attack + "  ·  DEF " + p.defense)
         Text("XP " + p.xp % 100 + "/100   ·   " + p.coins + " koin   ·   " + p.loot + " pelat")
-        if (GameSession.summary.isNotEmpty()) {
-            Text(GameSession.summary)
-            TextButton(onClick = { GameSession.summary = "" }) { Text("Tutup ringkasan") }
-        }
         if (GameSession.message.isNotEmpty()) Text(GameSession.message)
     }
 }

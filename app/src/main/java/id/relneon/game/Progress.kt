@@ -13,6 +13,7 @@ enum class Courier(val label: String, val move: String) {
 @Entity
 data class Progress(
     @PrimaryKey val id: Int = 1,
+    @Embedded(prefix = "run_") val departure: Departure? = null,
     @Embedded(prefix = "main_") val checkpoint: Checkpoint? = null,
     val courier: Courier = Courier.KILAT,
     val stage: Int = 1,
@@ -92,7 +93,15 @@ val routeMigration = object : androidx.room.migration.Migration(3, 4) {
     }
 }
 
-@Database(entities = [Progress::class], version = 4, exportSchema = false)
+val reportMigration = object : androidx.room.migration.Migration(4, 5) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        for (name in "stage kills coins xp loot wire chip fuse stamp medkit drink spray smoke".split(' ')) {
+            db.execSQL("ALTER TABLE Progress ADD COLUMN run_$name INTEGER")
+        }
+    }
+}
+
+@Database(entities = [Progress::class], version = 5, exportSchema = false)
 abstract class GameDatabase : RoomDatabase() {
     abstract fun saves(): Saves
 }

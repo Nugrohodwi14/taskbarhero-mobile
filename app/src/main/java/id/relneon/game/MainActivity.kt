@@ -72,6 +72,13 @@ private fun CourierScreen(model: GameSession) {
         }
         return
     }
+    model.report?.let { report ->
+        ReportScreen(report, close = { model.report = null }, retry = {
+            model.report = null
+            if (saved.hp == 0) model.toggle()
+        })
+        return
+    }
     var routes by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     if (routes && !saved.playing && saved.checkpoint == null) {
         RouteScreen(saved) { routes = false }
@@ -85,8 +92,15 @@ private fun CourierScreen(model: GameSession) {
     var hero by remember(saved.courier) { mutableStateOf(saved.courier) }
     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Text("REL NEON    /    JAKARTA", Modifier.padding(horizontal = 20.dp),
-            style = MaterialTheme.typography.labelLarge, color = Color(0xFF904016))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("REL NEON    /    JAKARTA", Modifier.weight(1f),
+                style = MaterialTheme.typography.labelLarge, color = Color(0xFF904016))
+            saved.departure?.let { start ->
+                TextButton(onClick = { model.report = Report(start, saved) }) {
+                    Text(if (saved.region > (start.stage-1)/100) "Rute terbuka" else "Lihat hasil")
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(if (saved.playing) "Pengiriman" else "Rel Neon", Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
             if (!saved.playing && saved.checkpoint == null) {

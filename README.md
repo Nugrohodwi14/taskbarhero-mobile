@@ -6,7 +6,7 @@
 
 Prototipe idle RPG Android tentang lima kurir di jalur kereta Jakarta.
 
-**Phase 6 · 0.6.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
+**Phase 7 · 0.7.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
 
 Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Setiap kroco memakai dua pose dengan kilatan saat terkena serangan dan efek menghilang saat kalah. Ketiga bos masing-masing memakai empat pose. Arena menampilkan latar paralaks dan angka damage serta pemulihan. Kapsul memakai urutan yang sama dengan lebih sedikit partikel dan tanpa angka mengambang.
 
@@ -15,6 +15,12 @@ Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Set
 3. Tekan Home atau buka aplikasi lain. Geser kapsul untuk memindahkannya. Ketuk untuk membuka panel. Ketuk bagian animasi untuk menciutkan panel.
 4. **Buka game** menyembunyikan kapsul selama game berada di depan. Gunakan kontrol di game untuk mengganti ukuran atau mengatur ulang posisi.
 5. **Hentikan** pada panel, notifikasi, atau aplikasi mengakhiri layanan. Kapsul tidak dimulai otomatis setelah proses dihentikan.
+
+## Hasil pengiriman
+
+Tekan **Lihat hasil** saat duel atau jeda. Laporan menunjukkan hasil sejak terakhir mulai atau melanjutkan duel, termasuk wilayah baru, perubahan stok bekal dan bahan. Angka tetap selama laporan dibuka, sementara duel aktif tetap berjalan. Hadiah langsung masuk tanpa tombol klaim. Memulai sesi baru mengganti laporan. Mengganti kurir, melakukan upgrade atau keluar dari tahap ulang menutup riwayat sesi tersebut.
+
+Setelah pergi setidaknya 10 detik saat duel berjalan, laporan menampilkan hasil selama pergi, termasuk ketika kapsul aktif. Progres offline dibatasi delapan jam. Saat kalah, gunakan **Coba lagi** atau kembali untuk mengatur perlengkapan.
 
 ## Pilih rute
 
