@@ -29,7 +29,7 @@ object GameSession {
     fun init(context: Context) {
         if (::saves.isInitialized) return
         saves = Room.databaseBuilder(context.applicationContext, GameDatabase::class.java, "rel-neon.db")
-            .addMigrations(battleMigration).build().saves()
+            .addMigrations(battleMigration, bagMigration).build().saves()
     }
 
     fun activity(value: Boolean) { foreground = value; schedule() }
@@ -52,6 +52,10 @@ object GameSession {
 
     fun persist(hero: Courier? = null) = command { p, _ ->
         if (hero == null || hero == p.courier) p else p.copy(courier = hero, charge = 0)
+    }
+
+    fun inventory(change: (Progress) -> Progress) = command { p, _ ->
+        if (p.playing) p else change(p)
     }
 
     fun toggle() = command { p, now -> Battle.toggle(p, now) }

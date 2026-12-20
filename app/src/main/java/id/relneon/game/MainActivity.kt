@@ -72,12 +72,20 @@ private fun CourierScreen(model: GameSession) {
         }
         return
     }
+    var bag by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (bag && !saved.playing) {
+        BagScreen(saved) { bag = false }
+        return
+    }
     var hero by remember(saved.courier) { mutableStateOf(saved.courier) }
     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Text("REL NEON    /    JAKARTA", Modifier.padding(horizontal = 20.dp),
             style = MaterialTheme.typography.labelLarge, color = Color(0xFF904016))
-        Text(if (saved.playing) "Pengiriman" else "Rel Neon", Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.headlineLarge)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (saved.playing) "Pengiriman" else "Rel Neon", Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
+            if (!saved.playing) TextButton(onClick = { bag = true }) { Text("Buka tas") }
+        }
         CapsuleControls(saved)
         if (!saved.finished) Button(
             onClick = { model.toggle() }, enabled = !model.busy,

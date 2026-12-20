@@ -28,6 +28,27 @@ data class Progress(
     @ColumnInfo(defaultValue = "0") val playing: Boolean = false,
     @ColumnInfo(defaultValue = "0") val finished: Boolean = false,
     @ColumnInfo(defaultValue = "0") val stamp: Long = 0L,
+    @ColumnInfo(defaultValue = "0") val wire: Int = 0,
+    @ColumnInfo(defaultValue = "0") val chip: Int = 0,
+    @ColumnInfo(defaultValue = "0") val fuse: Int = 0,
+    @ColumnInfo(defaultValue = "2") val medkit: Int = 2,
+    @ColumnInfo(defaultValue = "2") val drink: Int = 2,
+    @ColumnInfo(defaultValue = "2") val spray: Int = 2,
+    @ColumnInfo(defaultValue = "2") val smoke: Int = 2,
+    @ColumnInfo(defaultValue = "0") val provision: Int = 0,
+    @ColumnInfo(defaultValue = "0") val activated: Int = 0,
+    @ColumnInfo(defaultValue = "0") val equipped: Int = 0,
+    @ColumnInfo(defaultValue = "0") val kilatLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val baraLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val bidikLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val gemaLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val pijarLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val vestLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val shoesLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val batteryLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val shockLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val steelLv: Int = 0,
+    @ColumnInfo(defaultValue = "0") val paceLv: Int = 0,
 )
 
 @Dao
@@ -52,7 +73,17 @@ val battleMigration = object : androidx.room.migration.Migration(1, 2) {
     }
 }
 
-@Database(entities = [Progress::class], version = 2, exportSchema = false)
+val bagMigration = object : androidx.room.migration.Migration(2, 3) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        val columns = "wire chip fuse medkit drink spray smoke provision activated equipped kilatLv baraLv bidikLv gemaLv pijarLv vestLv shoesLv batteryLv shockLv steelLv paceLv"
+        for (name in columns.split(' ')) {
+            val stock = if (name in listOf("medkit", "drink", "spray", "smoke")) 2 else 0
+            db.execSQL("ALTER TABLE Progress ADD COLUMN $name INTEGER NOT NULL DEFAULT $stock")
+        }
+    }
+}
+
+@Database(entities = [Progress::class], version = 3, exportSchema = false)
 abstract class GameDatabase : RoomDatabase() {
     abstract fun saves(): Saves
 }

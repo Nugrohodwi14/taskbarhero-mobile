@@ -32,7 +32,11 @@ def tap_control(text):
     # Compose can expose the button without a text node on this fixed 720x1560 AVD.
     assert pkg in shell("dumpsys","window").split("mCurrentFocus=")[-1][:130]
     capture("before")
-    tap(360, 362 if text == "Aktifkan kapsul" else 486)
+    fallback = {"Buka tas": (585, 238), "Atur": (620, 473), "Bekal": (360, 343),
+                "Bawa": (601, 532), "Bahan": (570, 343), "Kembali": (133, 90),
+                "Aktifkan kapsul": (360, 362), "Mulai pengiriman": (360, 486)}
+    assert text in fallback, text
+    tap(*fallback[text])
 
 def progress():
     # Read a snapshot of the debug emulator's local Room store, including its WAL.
@@ -46,7 +50,7 @@ def progress():
                 (db.parent / name).write_bytes(result.stdout)
         con = sqlite3.connect(db)
         try:
-            row = con.execute("SELECT kills, coins, xp, playing FROM Progress WHERE id = 1").fetchone()
+            row = con.execute("SELECT kills, coins, xp, playing, equipped, provision FROM Progress WHERE id = 1").fetchone()
             print("Battle checkpoint", row)
             return row
         finally:
@@ -71,6 +75,18 @@ def test():
     shell("pm","grant",pkg,"android.permission.POST_NOTIFICATIONS")
     shell("am","start","-W","-n",pkg+"/.MainActivity")
     time.sleep(4)
+    tap_control("Buka tas")
+    capture("bag")
+    tap_control("Atur")
+    capture("gear")
+    tap_control("Pasang")
+    tap_control("Bekal")
+    capture("supplies")
+    tap_control("Bawa")
+    tap_control("Bahan")
+    capture("materials")
+    tap_control("Kembali")
+    assert progress()[4:] == (1, 1)
     tap_control("Mulai pengiriman")
     time.sleep(5)
     capture("battle")
@@ -136,6 +152,7 @@ def test():
     time.sleep(3)
     capture("offline")
     resumed = progress()
+    assert resumed[4:] == (1, 1)
     assert resumed[0] > saved[0] and resumed[2] > saved[2]
     print("Capsule checks passed")
 

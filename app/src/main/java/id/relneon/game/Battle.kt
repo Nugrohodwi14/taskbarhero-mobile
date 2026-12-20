@@ -7,7 +7,7 @@ private val enemies = listOf(
 ).map { it.split(" ") }
 
 val Progress.level get() = 1 + xp / 100
-val Progress.maxHp get() = 160 + 9 * (level - 1)
+val Progress.maxHp get() = 160 + 9 * (level - 1) + Gear.VEST.bonus(this) + Gear.STEEL.bonus(this)
 val Progress.region get() = ((stage - 1) / 100).coerceIn(0, 2)
 val Progress.location get() = listOf("Depo Manggarai", "Pelabuhan Priok", "Menara Kuningan")[region]
 val Progress.boss get() = stage % 10 == 0
@@ -19,8 +19,8 @@ val Progress.limit get() = when (courier) {
     Courier.BARA, Courier.GEMA, Courier.PIJAR -> 4
     Courier.BIDIK -> 3
 }
-val Progress.defense get() = 3 + level + if (courier == Courier.BARA) 6 else 0
-val Progress.attack get() = 16 + level * 3 + if (courier == Courier.BIDIK) 4 else 0
+val Progress.defense get() = 3 + level + Gear.BATTERY.bonus(this) + if (courier == Courier.BARA) 6 else 0
+val Progress.attack get() = 16 + level * 3 + Gear.WEAPON.bonus(this) + Gear.SHOCK.bonus(this) + if (courier == Courier.BIDIK) 4 else 0
 
 data class Hit(val dealt: Int, val received: Int, val critical: Boolean, val special: Boolean,
                val healed: Int = 0, val defeated: Progress? = null)
@@ -34,7 +34,7 @@ object Battle {
         if (p.finished) return p
         if (p.playing) return p.copy(playing = false, stamp = now)
         val start = if (p.hp == 0) p.copy(hp = p.maxHp, wave = 1, enemyHp = 0,
-            turn = 0, slow = 0, charge = 0) else p
+            turn = 0, slow = 0, charge = 0, activated = 0) else p
         return start.copy(playing = true, stamp = now, enemyHp = start.enemyHp.takeIf { it > 0 } ?: start.enemyMax)
     }
 
@@ -44,16 +44,27 @@ object Battle {
         val gap = (now - p.stamp).coerceAtMost(MAX_GAP)
         var state = p
         var event: Hit? = null
-        var steps = gap / STEP
-        while (steps-- > 0 && state.playing) {
+        var remaining = gap
+        while (state.playing && remaining >= state.stepMillis) {
+            remaining -= state.stepMillis
             val result = tick(state)
             state = result.state
             event = result.hit
         }
-        return Result(state.copy(stamp = now - gap % STEP), event)
+        return Result(state.copy(stamp = now - remaining), event)
     }
 
-    private fun tick(p: Progress): Result {
+    private fun tick(input: Progress): Result {
+        var p = Supply.DRINK.activate(input)
+        if (p.hp * 5 < p.maxHp * 2 && p.activated == 0) {
+            p = Supply.KIT.activate(p)
+            if (p.activated == Supply.KIT.id) p = p.copy(hp = p.hp + p.maxHp*30/100)
+        }
+        if (p.turn == 0 && p.hp < p.maxHp) {
+            p = Supply.SPRAY.activate(p)
+            if (p.activated == Supply.SPRAY.id)
+                p = p.copy(hp = minOf(p.maxHp, p.hp + p.maxHp*15/100))
+        }
         val t = p.turn + 1
         if (t <= 2) return Result(p.copy(turn = t))
         val angry = p.boss && p.enemyHp * 2 < p.enemyMax
@@ -75,10 +86,14 @@ object Battle {
             else -> damage += 2 * p.attack
         }
         val left = (p.enemyHp - damage).coerceAtLeast(0)
-        val blocked = skill && p.courier == Courier.BARA
+        var blocked = skill && p.courier == Courier.BARA
+        if (incoming && !blocked && left > 0 && p.activated == 0) {
+            p = Supply.SMOKE.activate(p)
+            blocked = p.activated == Supply.SMOKE.id
+        }
         val received = if (!incoming || blocked || left == 0) 0 else
             (12 + p.stage * 7 / 10 + p.sprite % 5 + (if (p.boss) 7 else 0) - p.defense).coerceAtLeast(2)
-        val healed = hp - p.hp
+        val healed = hp - input.hp
         hp = (hp - received).coerceAtLeast(0)
         val hit = Hit(p.enemyHp - left, received, crit, skill, healed, if (left == 0) p else null)
         val updated = p.copy(turn = t, hp = hp, enemyHp = left, playing = hp > 0,
@@ -88,13 +103,14 @@ object Battle {
         val clear = p.boss || p.wave == 3
         val finished = clear && p.stage == 300
         val next = updated.copy(
+            activated = if (clear) 0 else p.activated,
             stage = if (clear && !finished) p.stage + 1 else p.stage,
             wave = if (clear) 1 else p.wave + 1,
             xp = p.xp + if (p.boss) 65 else 12,
             coins = p.coins + if (p.boss) 100L + p.stage else 8L + p.stage,
             loot = p.loot + when { p.boss -> 3; p.kills % 3 == 2 -> 1; else -> 0 },
             kills = p.kills + 1, turn = 0, slow = 0, playing = !finished, finished = finished
-        )
+        ).restock()
         return Result(next.copy(enemyHp = if (finished) 0 else next.enemyMax,
             hp = if (clear) next.maxHp else hp), hit)
     }

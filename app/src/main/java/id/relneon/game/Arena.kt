@@ -94,7 +94,7 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
     override fun onDraw(canvas: Canvas) {
         if (region < 0) return
         val now = SystemClock.uptimeMillis()
-        val ms = (now-clock).coerceAtLeast(0)
+        val ms = (now-clock).coerceAtLeast(0) * Battle.STEP / state.stepMillis
         val hit = event
         val dead = hit?.defeated
         val p = dead ?: state

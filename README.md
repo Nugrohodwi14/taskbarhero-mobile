@@ -6,7 +6,7 @@
 
 Prototipe idle RPG Android tentang lima kurir di jalur kereta Jakarta.
 
-**Phase 4 · 0.4.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
+**Phase 5 · 0.5.0** menjalankan duel otomatis di arena dan kapsul dengan satu penyimpanan Room. Tekan **Mulai pengiriman** untuk bermain. Ketuk **Jeda** sebelum mengganti kurir atau menghentikan progres.
 
 Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Setiap kroco memakai dua pose dengan kilatan saat terkena serangan dan efek menghilang saat kalah. Ketiga bos masing-masing memakai empat pose. Arena menampilkan latar paralaks dan angka damage serta pemulihan. Kapsul memakai urutan yang sama dengan lebih sedikit partikel dan tanpa angka mengambang.
 
@@ -19,7 +19,8 @@ Lima kurir memiliki sembilan pose per karakter dan efek skill masing-masing. Set
 ## Aturan MVP
 
 - Setiap wilayah berisi 100 tahap. Tiga gelombang per tahap biasa dan satu bos setiap kelipatan 10. Urutan wilayah Manggarai, Priok, Kuningan.
-- Setiap 100 XP menaikkan level. Setiap tiga kroco atau satu bos memberi pelat baja. Peralatan belum dapat dipasang.
+- Setiap 100 XP menaikkan level. Setiap tiga kroco atau satu bos memberi pelat baja. Saat jeda buka **Buka tas** untuk memasang senjata, rompi, sepatu, baterai dan satu modul. Semua tersedia sejak awal. Peningkatan hingga +5 memakai koin dan bahan dari duel. Level senjata tersimpan per kurir, perlengkapan lain dipakai bersama.
+- Pilih satu bekal otomatis. Stok berkurang saat efek terpicu dan pilihan berulang tiap tahap selama stok tersedia. P3K memulihkan HP, minuman mempercepat duel, semprotan memulihkan HP tiap awal gelombang dan granat asap menahan serangan pertama.
 - Skill otomatis mengikuti penghitung tiap kurir. Pertempuran memakai satu target sekaligus. Ilustrasi, variasi serangan area dan pola bos akan dikembangkan lagi.
 - Kekalahan menghentikan duel. Coba lagi mengulang tahap dengan HP penuh dan mempertahankan hadiah. Setelah tahap 300 rute selesai.
 - Menutup kapsul hanya menghentikan layanan tampilan. Saat kembali, game menghitung ulang hingga 8 jam yang terlewat, kecuali saat dijeda atau kalah. Hadiah langsung masuk. Waktu mengikuti jam perangkat.
