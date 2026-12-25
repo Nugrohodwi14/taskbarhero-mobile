@@ -4,6 +4,10 @@
 
 > oke sekarang 10 repo itu lu simpen dan jadiin acuan utama. sekarang gua mau buat tampilan utama yang proper dulu terus instal uiux pro max juga dan unslop gua suka UI nya PostKnight bisa lu pake jadi referensi tuh ada healthbar, level, str, agi, int, vit terus baru icon tas,skills dll . kita benahi ui dulu baru lanjut ke game design terkait atrribute player
 
+> oke push ke main
+
+Target: `origin/main` dengan push biasa. Perubahan lokal di luar commit tidak ikut.
+
 ## Keputusan/hasil
 
 - [Shortlist Compose](../research/compose-repo-shortlist.md) menjadi acuan utama. UI/UX Pro Max dan Unslop dipasang sebagai skill lokal yang ditemukan OMP; cara memasangnya di perangkat lain tercatat di [workflow desain](../../design-workflow.md).
