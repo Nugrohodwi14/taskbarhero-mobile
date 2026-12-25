@@ -12,6 +12,7 @@ Satu tugas = satu file. Tindak lanjut masuk ke file yang sama kecuali tujuannya 
 | Eksekusi | [Update omp](execution/omp-update.md) | Selesai di perangkat asal |
 | Eksekusi | [Visual Gardu Baja](execution/gardu-baja-visual.md) | Diimplementasikan dan diuji; lihat Git untuk status integrasi |
 | Eksekusi | [Preview Gardu Baja di emulator](execution/gardu-baja-emulator.md) | Dibuka di emulator perangkat asal |
+| Eksekusi | [Refresh emulator otomatis](execution/auto-refresh-emulator.md) | Aturan untuk perubahan game berikutnya |
 | Eksekusi | [Audisi musik Priok](execution/priok-audio-audition.md) | Kandidat siap didengar; belum masuk APK |
 | Eksekusi | [Workflow Maul dan Dwi + Graphify](execution/shared-context-graphify.md) | Disiapkan di perangkat asal |
 

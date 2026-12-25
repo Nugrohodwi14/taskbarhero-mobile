@@ -14,6 +14,12 @@ Ikuti [batas arsitektur](docs/architecture.md) untuk setiap perubahan. Arah depe
 4. Setelah bekerja, isi keputusan, status, bukti verifikasi, dan langkah berikutnya. Bedakan yang sudah dicek, belum dicek, dan ditunda. Perbarui indeks saat tugas baru dibuat atau status penting berubah.
 5. Simpan catatan tugas di branch yang sama dengan perubahannya. Sebelum pindah perangkat atau giliran kerja, pastikan branch dan commit yang diperlukan sudah dibagikan lewat remote sesuai persetujuan tim. Di perangkat berikutnya, ambil branch itu lalu baca catatan tugas. Jangan asumsikan file lokal atau chat dari perangkat lain tersedia.
 
+## Preview emulator setelah perubahan game
+
+Setelah perubahan kode atau aset yang masuk APK selesai dan cek terkait lulus, cek `adb devices -l`. Jika emulator preview pengguna sudah berjalan, build APK debug terbaru dengan `:app:assembleDebug` bila belum dibuat setelah edit terakhir. Targetkan serial emulator tersebut secara eksplisit. Jalankan `adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk`, lalu `adb -s <serial> shell am force-stop id.relneon.game` dan `adb -s <serial> shell am start -W -n id.relneon.game/.MainActivity`. Pastikan Rel Neon kembali tampil sebelum melaporkan bahwa preview siap.
+
+Pakai emulator yang pengguna pilih, atau satu-satunya emulator siap pakai jika hanya ada satu. Kalau ada beberapa dan target tidak jelas, jangan menebak. Jangan targetkan HP fisik, emulator tes sementara, atau perangkat offline. Jangan uninstall, hapus simpanan, reboot emulator, atau membuka emulator baru. Kalau instalasi gagal, laporkan penyebabnya tanpa mencoba menghapus data. Perubahan yang tidak masuk APK tidak memicu refresh.
+
 ## Graphify
 
 Graphify adalah indeks kode lokal, bukan sumber keputusan atau pengganti catatan tugas. Lihat [instalasi dan perintah](docs/graphify.md). Gunakan pemindaian kode saja; jangan kirim dokumen, prompt, atau aset ke layanan Graphify. Cocokkan temuan graph dengan sumber sebelum mengubah kode.
