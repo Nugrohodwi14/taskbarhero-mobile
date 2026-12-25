@@ -13,7 +13,8 @@ Satu tugas = satu file. Tindak lanjut masuk ke file yang sama kecuali tujuannya 
 | Eksekusi | [Visual Gardu Baja](execution/gardu-baja-visual.md) | Diimplementasikan dan diuji; lihat Git untuk status integrasi |
 | Eksekusi | [Preview Gardu Baja di emulator](execution/gardu-baja-emulator.md) | Dibuka di emulator perangkat asal |
 | Eksekusi | [Refresh emulator otomatis](execution/auto-refresh-emulator.md) | Aturan untuk perubahan game berikutnya |
-| Eksekusi | [Audisi musik Priok](execution/priok-audio-audition.md) | Kandidat siap didengar; belum masuk APK |
+| Eksekusi | [Audisi musik Priok](execution/priok-audio-audition.md) | Kandidat dipilih |
+| Eksekusi | [Loop Priok untuk semua wilayah](execution/shared-priok-soundtrack.md) | BGM bersama |
 | Eksekusi | [Workflow Maul dan Dwi + Graphify](execution/shared-context-graphify.md) | Disiapkan di perangkat asal |
 
 File tugas mencantumkan `Prompt`, `Keputusan/hasil`, dan `Verifikasi/lanjutan`. Untuk tugas yang berjalan, tulis apa yang belum terverifikasi dan langkah pertama untuk orang yang melanjutkan. Catatan tidak membuktikan bahwa branch sudah didorong ke remote.

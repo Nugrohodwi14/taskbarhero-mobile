@@ -6,9 +6,15 @@
 
 Tindak lanjut [riset ACE-Step 1.5](../research/ace-step-1-5.md): coba kandidat instrumental original Priok dan bandingkan dengan loop saat ini.
 
+> tadi nambahin musik tema apa gimana
+
+Klarifikasi: loop instrumental berlatar Pelabuhan Priok dibuat sebagai kandidat soundtrack, bukan musik yang sudah dipasang di game. APK masih memutar `rails.wav`.
+
+> coba bukain foldernya
+
 ## Keputusan/hasil
 
-Kandidat [Priok (`priok.wav`)](../../../audio/auditions/priok.wav) dibuat sebagai bahan audisi di luar `app/`; APK dan `rails.wav` tetap sama. Jangan mengganti musik game sebelum loop dan keterbacaan SFX dinilai oleh Maul atau Dwi.
+Kandidat Priok awalnya dibuat sebagai bahan audisi di luar `app/`. Setelah [dipilih untuk semua wilayah](shared-priok-soundtrack.md), WAV audisi dipindah ke [aset BGM aplikasi](../../../app/src/main/res/raw/rails.wav). Angka A/B di bawah membandingkan kandidat dengan musik lama, bukan dengan aset yang sekarang.
 
 ## Verifikasi/lanjutan
 
@@ -18,9 +24,9 @@ Prompt model:
 
 > Original instrumental underscore for a neon freight terminal at night, 120 BPM, steady 4/4 minimal downtempo electronic groove. A soft rounded mono synth bass pulse, muted kick, dry metallic rail clacks and short relay ticks, distant cool analog pad. Sparse, understated, one repeating two-bar groove with a constant dynamic, space for game hit sounds, no featured melody, no solos, no voices, no build or ending. The beat is already running at the first bar and continues unchanged.
 
-Metadata: 120 BPM, 4/4, D minor, `[Instrumental]`, durasi permintaan 24 detik. Hasil 48 kHz dipotong dari detik 5,991 menjadi 16 detik, dijadikan mono PCM 16-bit 22.050 Hz, dengan crossfade 50 ms dan RMS disamakan ke `rails.wav`.
+Metadata: 120 BPM, 4/4, D minor, `[Instrumental]`, durasi permintaan 24 detik. Hasil 48 kHz dipotong dari detik 5,991 menjadi 16 detik, dijadikan mono PCM 16-bit 22.050 Hz, dengan crossfade 50 ms dan RMS disamakan ke versi lama `rails.wav`.
 
-| Pemeriksaan | `rails.wav` | `priok.wav` |
+| Pemeriksaan | BGM lama | Kandidat Priok |
 |---|---:|---:|
 | RMS sebelum gain pemutar | −17,24 dBFS | −17,24 dBFS |
 | Puncak campuran dengan SFX | −6,68 dBFS | −6,96 dBFS |

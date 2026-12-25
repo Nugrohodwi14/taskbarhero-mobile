@@ -24,7 +24,7 @@ Serangan dasar Bara dan Gema naik 16%, Pijar 12%, dibulatkan ke bawah sebelum bo
 
 ## Pengaturan
 
-Musik awalnya mati dan efek suara aktif. Audio berhenti saat aplikasi kehilangan fokus. Pengaturan tersimpan otomatis di perangkat. Musik dan lima bunyi permainan dibuat dengan `python tools/score.py`.
+Musik awalnya mati dan efek suara aktif. Saat diaktifkan, loop instrumental Priok dipakai di semua wilayah. Audio berhenti saat aplikasi kehilangan fokus. Pengaturan tersimpan otomatis di perangkat. Lima bunyi permainan dibuat dengan `python tools/score.py`; asal loop musik dicatat di [audisi Priok](docs/tasks/execution/priok-audio-audition.md).
 
 Matikan **Efek visual** untuk menyembunyikan kilatan, partikel, angka melayang dan paralaks. **Hemat baterai** mengurangi frekuensi gambar arena dan kapsul tanpa mengubah perhitungan duel. Layar pengaturan juga menyediakan pratinjau ukuran dan jarak kapsul dari atas. Geser kapsul langsung untuk memindahkannya secara horizontal.
 
