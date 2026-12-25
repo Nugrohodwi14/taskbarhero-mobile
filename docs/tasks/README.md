@@ -1,0 +1,16 @@
+# Catatan tugas Rel Neon
+
+Satu tugas = satu file. Tindak lanjut masuk ke file yang sama kecuali tujuannya berubah. Baca [aturan repo](../../AGENTS.md) untuk pencatatan prompt dan perpindahan perangkat.
+
+| Jenis | Tugas | Status |
+|---|---|---|
+| Planning | [Pemetaan Rel Neon](planning/project-overview.md) | Selesai |
+| Riset | [Claude Code Game Studios](research/claude-code-game-studios.md) | Referensi saja |
+| Riset | [PixelFX](research/pixelfx.md) | Dipakai sebagai referensi visual |
+| Riset | [WaveFunctionCollapse](research/wave-function-collapse.md) | Ditunda |
+| Eksekusi | [Update omp](execution/omp-update.md) | Selesai di perangkat asal |
+| Eksekusi | [Visual Gardu Baja](execution/gardu-baja-visual.md) | Diimplementasikan dan diuji; lihat Git untuk status integrasi |
+| Eksekusi | [Preview Gardu Baja di emulator](execution/gardu-baja-emulator.md) | Dibuka di emulator perangkat asal |
+| Eksekusi | [Workflow Maul dan Dwi + Graphify](execution/shared-context-graphify.md) | Disiapkan di perangkat asal |
+
+File tugas mencantumkan `Prompt`, `Keputusan/hasil`, dan `Verifikasi/lanjutan`. Untuk tugas yang berjalan, tulis apa yang belum terverifikasi dan langkah pertama untuk orang yang melanjutkan. Catatan tidak membuktikan bahwa branch sudah didorong ke remote.

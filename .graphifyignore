@@ -1,4 +1,6 @@
 phase-0/
+docs/tasks/
+graphify-out/
 .runtime/
 .gradle/
 **/build/
@@ -9,3 +11,8 @@ local.properties
 .env*
 *.keystore
 *.jks
+*.p12
+*.pfx
+*.key
+*.pass
+keystore.properties
