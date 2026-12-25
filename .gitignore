@@ -1,4 +1,5 @@
 /.runtime/
+/.agents/skills/
 /.gradle/
 **/build/
 .idea/

@@ -5,13 +5,6 @@ import android.graphics.*
 import android.os.SystemClock
 import android.view.View
 import android.util.LruCache
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-
 import kotlin.math.*
 
 /** One renderer for the arena and the compact service window. No combat writes. */
@@ -252,35 +245,3 @@ class Arena(context: Context, private val mini: Boolean) : View(context) {
     }
 }
 
-@Composable
-fun BattleScreen(p: Progress) {
-    Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(p.location + "  ·  Tahap " + p.stage, style = MaterialTheme.typography.titleLarge)
-        Text(p.courier.label + "  Lv. " + p.level + "  ·  HP " + p.hp + "/" + p.maxHp)
-        LinearProgressIndicator(progress = { p.hp.toFloat()/p.maxHp }, modifier = Modifier.fillMaxWidth())
-        if (!p.finished) {
-            val remaining = if (p.stamp == 0L && p.enemyHp == 0) p.enemyMax else p.enemyHp
-            Text(p.opponent + (if (p.boss) "  ·  Bos" else "  ·  Gelombang " + p.wave + "/3") +
-                "  ·  " + remaining + "/" + p.enemyMax)
-            LinearProgressIndicator(progress = { remaining.toFloat()/p.enemyMax }, modifier = Modifier.fillMaxWidth())
-        }
-    }
-    AndroidView(factory = { Arena(it,false) }, update = { it.bind(p) },
-        modifier = Modifier.fillMaxWidth().aspectRatio(1.5f))
-    Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        val hit = GameSession.hit
-        Text(when {
-            p.finished && p.checkpoint != null -> "Tahap ulang selesai · Hadiah tersimpan"
-            p.finished -> "Semua rute selesai!"
-            p.hp == 0 -> "Kurir tumbang. Hadiah tetap tersimpan."
-            !p.playing -> if (p.stamp == 0L) "Siap berangkat" else "Dijeda"
-            p.turn == 0 && p.kills > 0 -> "Target dikalahkan · Hadiah tersimpan"
-            hit == null -> "Mendekati target…"
-            else -> (if (hit.special) p.courier.move + " · " else "") +
-                (if (hit.critical) "Kritis! " else "") + hit.dealt + " damage  /  −" + hit.received + " HP"
-        }, style = MaterialTheme.typography.titleMedium)
-        Text(p.courier.move + " " + p.charge + "/" + p.limit + "  ·  ATK " + p.attack + "  ·  DEF " + p.defense)
-        Text("XP " + p.xp % 100 + "/100   ·   " + p.coins + " koin   ·   " + p.loot + " pelat")
-        if (GameSession.message.isNotEmpty()) Text(GameSession.message)
-    }
-}

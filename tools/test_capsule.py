@@ -17,7 +17,7 @@ def tap(x, y):
     time.sleep(2)
 
 def tap_control(text):
-    for _ in range(5):
+    for attempt in range(5):
         shell("uiautomator","dump","/sdcard/window.xml")
         tree = ET.fromstring(shell("cat","/sdcard/window.xml"))
         # A stalled Pixel Launcher can cover the freshly booted test AVD.
@@ -35,17 +35,29 @@ def tap_control(text):
                 if label == text:
                     return
                 break
+        else:
+            if not launcher and text == "Aktifkan kapsul" and attempt < 2:
+                _, _, width, height = map(int, re.findall(r"\d+", tree[0].get("bounds")))
+                shell("input", "swipe", width // 2, height * 7 // 10, width // 2, height // 3, 450)
         time.sleep(2)
-    # Compose can expose the button without a text node on this fixed 720x1560 AVD.
+    # Fixed-viewport fallbacks for existing secondary screens.
     assert pkg in shell("dumpsys","window").split("mCurrentFocus=")[-1][:130]
     capture("before")
-    fallback = {"Pengaturan": (132, 119), "Musik": (580, 372),
-                "Hemat baterai": (580, 675), "Rute": (478, 253), "Lihat": (630, 525), "Mulai tahap 1": (360, 1410),
-                "Buka tas": (585, 238), "Atur": (620, 473), "Bekal": (360, 343),
-                "Bawa": (601, 532), "Bahan": (570, 343), "Kembali": (133, 90),
-                "Lihat hasil": (580, 140), "Jeda": (360, 502), "Lanjutkan": (360, 502), "Aktifkan kapsul": (360, 418), "Mulai pengiriman": (360, 486)}
+    fallback = {"Musik": (580, 372), "Hemat baterai": (580, 675),
+                "Lihat": (630, 525), "Mulai tahap 1": (360, 1410), "Atur": (620, 473),
+                "Bekal": (360, 343), "Bawa": (601, 532), "Bahan": (570, 343), "Kembali": (133, 90)}
     assert text in fallback, text
     tap(*fallback[text])
+
+def check_dispatch():
+    shell("uiautomator", "dump", "/sdcard/window.xml")
+    nodes = ET.fromstring(shell("cat", "/sdcard/window.xml")).iter("node")
+    labels = {n.get("text", "") for n in nodes}
+    assert {"Level 1", "HP 160 / 160", "STR", "AGI", "INT", "VIT", "Mulai pengiriman"} <= labels, labels
+    tap_control("Skill")
+    shell("uiautomator", "dump", "/sdcard/window.xml")
+    assert 'text="Daya 0 / 5"' in shell("cat", "/sdcard/window.xml")
+    tap_control("Tutup")
 
 def progress():
     # Read a snapshot of the debug emulator's local Room store, including its WAL.
@@ -84,6 +96,7 @@ def test():
     shell("pm","grant",pkg,"android.permission.POST_NOTIFICATIONS")
     shell("am","start","-W","-n",pkg+"/.MainActivity")
     time.sleep(4)
+    check_dispatch()
     tap_control("Pengaturan")
     capture("settings")
     tap_control("Musik")

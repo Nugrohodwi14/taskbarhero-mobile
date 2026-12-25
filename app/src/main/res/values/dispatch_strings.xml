@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dispatch_title">Rel Neon</string>
+    <string name="dispatch_settings">Pengaturan</string>
+    <string name="dispatch_route">Rute</string>
+    <string name="dispatch_bag">Buka tas</string>
+    <string name="dispatch_skill">Skill</string>
+    <string name="dispatch_report">Lihat hasil</string>
+    <string name="dispatch_route_unlocked">Rute terbuka</string>
+    <string name="dispatch_return">Kembali ke rute utama</string>
+    <string name="dispatch_pause">Jeda</string>
+    <string name="dispatch_retry">Coba lagi</string>
+    <string name="dispatch_start">Mulai pengiriman</string>
+    <string name="dispatch_resume">Lanjutkan</string>
+    <string name="dispatch_level">Level %1$d</string>
+    <string name="dispatch_hp">HP %1$d / %2$d</string>
+    <string name="dispatch_xp">XP %1$d / 100</string>
+    <string name="dispatch_attributes">Atribut · Belum aktif</string>
+    <string name="dispatch_str" translatable="false">STR</string>
+    <string name="dispatch_agi" translatable="false">AGI</string>
+    <string name="dispatch_int" translatable="false">INT</string>
+    <string name="dispatch_vit" translatable="false">VIT</string>
+    <string name="dispatch_strength">Kekuatan</string>
+    <string name="dispatch_agility">Kelincahan</string>
+    <string name="dispatch_intelligence">Kecerdasan</string>
+    <string name="dispatch_vitality">Vitalitas</string>
+    <string name="dispatch_replay">Ulang tahap %1$d · Rute utama %2$d</string>
+    <string name="dispatch_stage">Tahap %1$d</string>
+    <string name="dispatch_boss">%1$s · Bos · %2$d / %3$d HP</string>
+    <string name="dispatch_enemy">%1$s · Gelombang %2$d/3 · %3$d / %4$d HP</string>
+    <string name="dispatch_replay_finished">Tahap ulang selesai · Hadiah tersimpan</string>
+    <string name="dispatch_finished">Semua rute selesai</string>
+    <string name="dispatch_defeat">Kurir tumbang · Hadiah tersimpan</string>
+    <string name="dispatch_ready">Siap berangkat</string>
+    <string name="dispatch_paused">Duel dan progres offline dijeda</string>
+    <string name="dispatch_target_down">Target dikalahkan · Hadiah tersimpan</string>
+    <string name="dispatch_approach">Mendekati target…</string>
+    <string name="dispatch_hit">%1$d damage · −%2$d HP</string>
+    <string name="dispatch_critical_hit">Kritis · %1$d damage · −%2$d HP</string>
+    <string name="dispatch_special">%1$s · %2$s</string>
+    <string name="dispatch_resources">%1$,d koin · %2$,d pelat</string>
+    <string name="dispatch_replay_rewards">+%1$d koin · +%2$d XP · +%3$d pelat</string>
+    <string name="dispatch_choose_courier">Pilih kurir</string>
+    <string name="dispatch_skill_name">Skill otomatis · %1$s</string>
+    <string name="dispatch_active_courier">Kurir aktif · %1$s</string>
+    <string name="dispatch_choose">Pilih %1$s</string>
+    <string name="dispatch_skill_kilat">Terjang menambah damage ke target.</string>
+    <string name="dispatch_skill_bara">Benteng menambah damage dan menahan serangan balasan.</string>
+    <string name="dispatch_skill_bidik">Tembus baja menambah damage dan mengabaikan pertahanan target.</string>
+    <string name="dispatch_skill_gema">Bas berat menambah damage dan memperlambat serangan target.</string>
+    <string name="dispatch_skill_pijar">Alih daya memulihkan HP jika kurang dari separuh. Jika tidak, skill ini menambah damage.</string>
+    <string name="dispatch_skill_charge">Daya %1$d / %2$d</string>
+    <string name="dispatch_combat_stats">ATK %1$d · DEF %2$d</string>
+    <string name="dispatch_close">Tutup</string>
+</resources>

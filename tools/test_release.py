@@ -1,6 +1,6 @@
 """Android 16 release smoke test. Never grant overlay or notification access here."""
 import time
-from test_capsule import pkg, shell, capture, tap_control
+from test_capsule import pkg, shell, capture, tap_control, check_dispatch
 
 def check():
     assert pkg in shell("dumpsys","window").split("mCurrentFocus=")[-1][:150]
@@ -10,6 +10,7 @@ try:
     shell("am","start","-W","-n",pkg+"/.MainActivity")
     time.sleep(5)
     check()
+    check_dispatch()
     tap_control("Pengaturan")
     shell("input","swipe",540,1380,540,480,460)
     time.sleep(1)

@@ -2,6 +2,7 @@ phase-0/
 docs/tasks/
 graphify-out/
 .runtime/
+.agents/skills/
 .gradle/
 **/build/
 **/res/
